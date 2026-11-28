@@ -110,6 +110,7 @@ namespace CppLogic::Mod::UI {
 		void GetFocus();
 		void ClearFocus();
 		[[nodiscard]] bool HasFocus() const;
+		[[nodiscard]] bool IsEnabled() const;
 		void SetEnabled(bool e);
 	};
 

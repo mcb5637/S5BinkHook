@@ -309,6 +309,8 @@ bool CppLogic::Mod::UI::InputFocusWidget::CheckFocusEvent(BB::CEvent* ev)
 }
 void CppLogic::Mod::UI::InputFocusWidget::GetFocus()
 {
+	if (!Enabled)
+		return;
 	BB::CEvent ev{ shok::InputEventIds::ClearFocus };
 	EGUIX::WidgetLoader::GlobalObj()->RootWid->HandleEvent(&ev, &ev);
 	Active = true;
@@ -320,6 +322,12 @@ void CppLogic::Mod::UI::InputFocusWidget::ClearFocus()
 bool CppLogic::Mod::UI::InputFocusWidget::HasFocus() const
 {
 	return Active;
+}
+
+void CppLogic::Mod::UI::InputFocusWidget::SetEnabled(bool e) {
+	Enabled = e;
+	if (!Enabled)
+		Active = false;
 }
 
 

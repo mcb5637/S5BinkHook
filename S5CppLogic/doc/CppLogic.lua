@@ -3918,15 +3918,22 @@ CppLogic.UI.TextInputCustomWidgetEvent = {
 	Validate = 2,
 }
 
----sets the ignore next char of a CppLogic::Mod::UI::TextInputCustomWidget.
+---gets if a CppLogic::Mod::UI::TextInputCustomWidget has input focus.
 ---@param id number|string
 ---@return boolean
 function CppLogic.UI.InputCustomWidgetHasFocus(id) end
 
----sets the ignore next char of a CppLogic::Mod::UI::TextInputCustomWidget.
+---sets input focus of a CppLogic::Mod::UI::TextInputCustomWidget.
+---(clears focus of all others, if f is true).
 ---@param id number|string
 ---@param f boolean
 function CppLogic.UI.InputCustomWidgetSetFocus(id, f) end
+
+---enables/disables a CppLogic::Mod::UI::TextInputCustomWidget.
+---if disabled, the widget cant have input focus.
+---@param id number|string
+---@param e boolean
+function CppLogic.UI.InputCustomWidgetSetEnabled(id, e) end
 
 ---gets camera data
 ---@return number lookAtX

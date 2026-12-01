@@ -4616,6 +4616,10 @@ function CppLogic.ModLoader.SetModPackList(l) end
 --- @return string|nil
 function CppLogic.ModLoader.GetModPackList() end
 
+--- mainmenu only, shows a meessagebox for MainMenu ModPack loading.
+--- @param msg string
+function CppLogic.ModLoader.InvalidMainMenuModpackMsg(msg) end
+
 --- resets the global CppLogic.
 --- useful if you dont want to use FrameworkWrapper to prevent savegames to override it.
 function CppLogic_ResetGlobal() end

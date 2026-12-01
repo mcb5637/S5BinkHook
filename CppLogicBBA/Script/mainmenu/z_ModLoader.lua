@@ -55,14 +55,14 @@ function StartMenu.Start(_StartVideoFlag)
 			   ModLoader.LoadSTTOverride("CppLogic_Mainmenu")
 			   ModLoaderMainmenu.LoadModpacks()
 			   ModLoaderMainmenu.LoadMainmenuModPacks()
-		   end, CppLogic.API.Log)
+		   end, CppLogic.ModLoader.InvalidMainMenuModpackMsg)
 end
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function StartMenu.S00_Update_VersionNumber()
 	ModLoaderMainmenu.S00_Update_VersionNumber()
 	for _, cb in ipairs(ModLoaderMainmenu.InitUICallbacks) do
-		xpcall(cb, CppLogic.API.Log)
+		xpcall(cb, CppLogic.ModLoader.InvalidMainMenuModpackMsg)
 	end
 	CppLogic.UI.WidgetSetUpdateManualFlag("StartMenu00_VersionNumber", true)
 end

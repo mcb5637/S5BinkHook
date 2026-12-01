@@ -407,6 +407,7 @@ namespace CppLogic::ModLoader {
 		static int SetMaxPlayers(luaext::State L);
 		static int GetMaxPlayers(luaext::State L);
 		static void EntityTypeRefreshPostModify(shok::EntityTypeId id);
+		static void InvalidMainMenuModpackMsg(std::string_view msg);
 
 		static constexpr std::array LuaFuncs{
 				luaext::FuncReference::GetRef<SetEntityTypeToReload>("SetEntityTypeToReload"),
@@ -457,6 +458,7 @@ namespace CppLogic::ModLoader {
 				luaext::FuncReference::GetRef<OverrideSavegameValid>("OverrideSavegameValid"),
 				luaext::FuncReference::GetRef<LoadStringTableTextOverrides>("LoadStringTableTextOverrides"),
 				luaext::FuncReference::GetRef<MapGetModPacks>("MapGetModPacks"),
+				luaext::FuncReference::GetRef<InvalidMainMenuModpackMsg>("InvalidMainMenuModpackMsg"),
 		};
 
 	public:

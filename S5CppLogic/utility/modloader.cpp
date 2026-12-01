@@ -1576,6 +1576,10 @@ void CppLogic::ModLoader::ModLoader::EntityTypeRefreshPostModify(shok::EntityTyp
 		cw->Renderer.TextureData.ReloadWorkerIcons();
 }
 
+void CppLogic::ModLoader::ModLoader::InvalidMainMenuModpackMsg(std::string_view msg) {
+	MessageBoxA(nullptr, msg.data(), "MainMenu ModLoader failure, ignoring all ModPacks", MB_OK);
+}
+
 void CppLogic::ModLoader::ModLoader::Log(luaext::State L, const char* log)
 {
 	shok::LogString("ModLoader: %s\n", log);

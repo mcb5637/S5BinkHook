@@ -127,48 +127,53 @@ function ModLoader.ManifestTypes()
 	---@type CManifestEntry[]
 	local r = {
 		---@diagnostic disable-next-line: undefined-global
-		{Key="ArmorClasses", Preload=CppLogic.ModLoader.PreLoadArmorClass, Table=ArmorClasses, Load=nil},
-		{Key="EntityCategories", Preload=CppLogic.ModLoader.PreLoadEntityCategory, Table=EntityCategories, Load=nil},
-		{Key="DamageClasses", Preload=nil, Table=DamageClasses, Load=CppLogic.ModLoader.AddDamageClass, Type="kv"},
-		{Key="DirectXEffects", Preload=nil, Table=nil, Load=CppLogic.ModLoader.LoadDirectXEffect},
-		{Key="TerrainTextures", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddTerrainTexture},
-		{Key="TerrainTextures_Add", Preload=nil, Table=nil, Load=nil, Deprecated="TerrainTextures"},
-		{Key="TerrainTextures_Reload", Preload=nil, Table=nil, Load=nil, Deprecated="TerrainTextures"},
+		{Key = "ArmorClasses",           Preload = CppLogic.ModLoader.PreLoadArmorClass,     Table = ArmorClasses,                       Load = nil},
+		{Key = "EntityCategories",       Preload = CppLogic.ModLoader.PreLoadEntityCategory, Table = EntityCategories,                   Load = nil},
+		{Key = "DamageClasses",          Preload = nil,                                      Table = DamageClasses,                      Load = CppLogic.ModLoader.AddDamageClass,              Type = "kv"},
+		{Key = "DirectXEffects",         Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.LoadDirectXEffect},
+		{Key = "TerrainTextures",        Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddTerrainTexture},
+		{Key = "TerrainTextures_Add",    Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "TerrainTextures"},
+		{Key = "TerrainTextures_Reload", Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "TerrainTextures"},
 		---@diagnostic disable-next-line: undefined-global
-		{Key="WaterTypes", Preload=nil, Table=WaterTypes, Load=CppLogic.ModLoader.AddWaterType},
+		{Key = "WaterTypes",             Preload = nil,                                      Table = WaterTypes,                         Load = CppLogic.ModLoader.AddWaterType},
 		---@diagnostic disable-next-line: undefined-global
-		{Key="TerrainTypes", Preload=nil, Table=TerrainTypes, Load=CppLogic.ModLoader.AddTerrainType},
-		{Key="SelectionTextures", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddSelectionTexture},
-		{Key="SelectionTextures_Add", Preload=nil, Table=nil, Load=nil, Deprecated="SelectionTextures"},
-		{Key="SelectionTextures_Reload", Preload=nil, Table=nil, Load=nil, Deprecated="SelectionTextures"},
-		{Key="Animations", Preload=nil, Table=Animations, Load=CppLogic.ModLoader.AddAnimation},
-		{Key="AnimSets", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddAnimSet},
-		{Key="Models", Preload=nil, Table=Models, Load=CppLogic.ModLoader.AddModel},
-		{Key="EffectTypes", Preload=CppLogic.ModLoader.PreLoadEffectType, Table=GGL_Effects, Load=CppLogic.ModLoader.AddEffectType, ObjectMerge="EffectTypeMerges", ObjectMergeFunc=CppLogic.ModLoader.GetEffectTypeMem},
-		{Key="TaskLists", Preload=CppLogic.ModLoader.PreLoadTaskList, Table=TaskLists, Load=CppLogic.ModLoader.AddTaskList, ObjectMerge="TaskListMerges", ObjectMergeFunc=CppLogic.ModLoader.GetTaskListMem},
-		{Key="EntityTypes", Preload=CppLogic.ModLoader.PreLoadEntityType, Table=Entities, Load=CppLogic.ModLoader.AddEntityType, ObjectMerge="EntityTypeMerges", ObjectMergeFunc=CppLogic.ModLoader.GetEntityTypeMem, ObjectPostMerge=CppLogic.ModLoader.EntityTypeRefreshPostModify},
-		{Key="Technologies", Preload=CppLogic.ModLoader.PreLoadTechnology, Table=Technologies, Load=CppLogic.ModLoader.AddTechnology, ObjectMerge="TechnologyMerges", ObjectMergeFunc=CppLogic.ModLoader.GetTechnologyMem},
-		{Key="GUITextures", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddGUITexture},
-		{Key="GUITextures_Add", Preload=nil, Table=nil, Load=nil, Deprecated="GUITextures"},
-		{Key="GUITextures_Reload", Preload=nil, Table=nil, Load=nil, Deprecated="GUITextures"},
-		{Key="SettlerUpgradeCategory", Preload=CppLogic.ModLoader.PreLoadUpgradeCategory, Table=UpgradeCategories, Load=CppLogic.ModLoader.AddSettlerUpgradeCategory, Type="kv"},
-		{Key="BuildingUpgradeCategory", Preload=CppLogic.ModLoader.PreLoadUpgradeCategory, Table=UpgradeCategories, Load=CppLogic.ModLoader.AddBuildingUpgradeCategory, Type="kv"},
-		{Key="ExperienceClasses", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddExperienceClass, Type="kv"},
-		{Key="SoundGroups", Preload=nil, Table=Sounds, Load=CppLogic.ModLoader.AddSounds, Type="sound"},
-		{Key="StringTableTexts", Preload=nil, Table=nil, Load=ModLoader.LoadSTTOverride, Type="kv"},
-		{Key="Fonts", Preload=nil, Table=nil, Load=CppLogic.ModLoader.AddFont},
-		{Key="FeedbackEventSoundData", Load=CppLogic.ModLoader.LoadFeedbackEventSoundData, ObjectMerge="FeedbackEventSoundDataMerges", ObjectMergeFunc=CppLogic.ModLoader.GetFeedbackEventMem},
-		{Key="ConfigFileMerges_", ObjectMerge="ConfigFileMerges", Type="config", ObjectMergeFunc=function(t)
-			if t == "LogicProperties" then
-				return CppLogic.ModLoader.GetLogicPropertiesMem()
-			elseif t == "PlayerAttractionProps" then
-				return CppLogic.ModLoader.GetPlayerAttractionPropsMem()
-			else
-				assert(false, "unknown config merge type "..tostring(t))
-				---@diagnostic disable-next-line: missing-return
+		{Key = "TerrainTypes",           Preload = nil,                                      Table = TerrainTypes,                       Load = CppLogic.ModLoader.AddTerrainType},
+		{Key = "SelectionTextures",      Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddSelectionTexture},
+		{Key = "SelectionTextures_Add",  Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "SelectionTextures"},
+		{Key = "SelectionTextures_Reload", Preload = nil,                                    Table = nil,                                Load = nil,                                            Deprecated = "SelectionTextures"},
+		{Key = "Animations",             Preload = nil,                                      Table = Animations,                         Load = CppLogic.ModLoader.AddAnimation},
+		{Key = "AnimSets",               Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddAnimSet},
+		{Key = "Models",                 Preload = nil,                                      Table = Models,                             Load = CppLogic.ModLoader.AddModel},
+		{Key = "EffectTypes",            Preload = CppLogic.ModLoader.PreLoadEffectType,     Table = GGL_Effects,                        Load = CppLogic.ModLoader.AddEffectType,               ObjectMerge = "EffectTypeMerges", ObjectMergeFunc = CppLogic.ModLoader.GetEffectTypeMem},
+		{Key = "TaskLists",              Preload = CppLogic.ModLoader.PreLoadTaskList,       Table = TaskLists,                          Load = CppLogic.ModLoader.AddTaskList,                 ObjectMerge = "TaskListMerges", ObjectMergeFunc = CppLogic.ModLoader.GetTaskListMem},
+		{Key = "EntityTypes",            Preload = CppLogic.ModLoader.PreLoadEntityType,     Table = Entities,                           Load = CppLogic.ModLoader.AddEntityType,               ObjectMerge = "EntityTypeMerges", ObjectMergeFunc = CppLogic.ModLoader.GetEntityTypeMem, ObjectPostMerge = CppLogic.ModLoader.EntityTypeRefreshPostModify},
+		{Key = "Technologies",           Preload = CppLogic.ModLoader.PreLoadTechnology,     Table = Technologies,                       Load = CppLogic.ModLoader.AddTechnology,               ObjectMerge = "TechnologyMerges", ObjectMergeFunc = CppLogic.ModLoader.GetTechnologyMem},
+		{Key = "GUITextures",            Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddGUITexture},
+		{Key = "GUITextures_Add",        Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "GUITextures"},
+		{Key = "GUITextures_Reload",     Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "GUITextures"},
+		{Key = "SettlerUpgradeCategory", Preload = CppLogic.ModLoader.PreLoadUpgradeCategory, Table = UpgradeCategories,                 Load = CppLogic.ModLoader.AddSettlerUpgradeCategory,   Type = "kv"},
+		{Key = "BuildingUpgradeCategory", Preload = CppLogic.ModLoader.PreLoadUpgradeCategory, Table = UpgradeCategories,                Load = CppLogic.ModLoader.AddBuildingUpgradeCategory,  Type = "kv"},
+		{Key = "ExperienceClasses",      Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddExperienceClass,          Type = "kv"},
+		{Key = "SoundGroups",            Preload = nil,                                      Table = Sounds,                             Load = CppLogic.ModLoader.AddSounds,                   Type = "sound"},
+		{Key = "StringTableTexts",       Preload = nil,                                      Table = nil,                                Load = ModLoader.LoadSTTOverride,                      Type = "kv"},
+		{Key = "Fonts",                  Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddFont},
+		{Key = "FeedbackEventSoundData", Load = CppLogic.ModLoader.LoadFeedbackEventSoundData, ObjectMerge = "FeedbackEventSoundDataMerges", ObjectMergeFunc = CppLogic.ModLoader.GetFeedbackEventMem},
+		{
+			Key = "ConfigFileMerges_",
+			ObjectMerge = "ConfigFileMerges",
+			Type = "config",
+			ObjectMergeFunc = function(t)
+				if t == "LogicProperties" then
+					return CppLogic.ModLoader.GetLogicPropertiesMem()
+				elseif t == "PlayerAttractionProps" then
+					return CppLogic.ModLoader.GetPlayerAttractionPropsMem()
+				else
+					assert(false, "unknown config merge type "..tostring(t))
+					---@diagnostic disable-next-line: missing-return
+				end
 			end
-		end},
-		{Key="Players", Type="player"},
+		},
+		{Key = "Players", Type = "player"},
 	}
 	return r
 end
@@ -219,7 +224,7 @@ ModLoader.ManifestType = {
 				for _, id in pairs(from[t.Key]) do
 					for _, merge in ipairs(merges) do
 						if not merge.DoNotRemoveOnOverride then
-							for i=table.getn(merge.AppliesTo),1,-1 do
+							for i = table.getn(merge.AppliesTo), 1, -1 do
 								local id2 = merge.AppliesTo[i]
 								if id2 == id then
 									table.remove(merge.AppliesTo, i)
@@ -228,14 +233,14 @@ ModLoader.ManifestType = {
 						end
 					end
 				end
-				for i=table.getn(merges),1,-1 do
+				for i = table.getn(merges), 1, -1 do
 					if table.getn(merges[i].AppliesTo) == 0 then
 						table.remove(merges, i)
 					end
 				end
 				---@type ManifestMergeOperation[]
 				local merges_from = from[t.ObjectMerge]
-				for _,m in ipairs(merges_from) do
+				for _, m in ipairs(merges_from) do
 					table.insert(merges, m)
 				end
 			end
@@ -276,17 +281,17 @@ ModLoader.ManifestType = {
 			if not merges then
 				return
 			end
-			for _,merge in ipairs(merges) do
-				for _,id in ipairs(merge.AppliesTo) do
+			for _, merge in ipairs(merges) do
+				for _, id in ipairs(merge.AppliesTo) do
 					xpcall(function()
-						merge.MergeFunc(t.ObjectMergeFunc(id), id)
-					end, LuaDebugger.Log)
+							   merge.MergeFunc(t.ObjectMergeFunc(id), id)
+						   end, LuaDebugger.Log)
 					if t.ObjectPostMerge then
 						t.ObjectPostMerge(id)
 					end
 				end
 			end
-		end
+		end,
 	},
 	kv = {
 		Preload = function(t, manifest)
@@ -404,7 +409,7 @@ ModLoader.ManifestType = {
 				local merges = into[t.ObjectMerge]
 				---@type ManifestMergeOperation[]
 				local merges_from = from[t.ObjectMerge]
-				for _,m in ipairs(merges_from) do
+				for _, m in ipairs(merges_from) do
 					table.insert(merges, m)
 				end
 			end
@@ -420,14 +425,14 @@ ModLoader.ManifestType = {
 			if not merges then
 				return
 			end
-			for _,merge in ipairs(merges) do
-				for _,id in ipairs(merge.AppliesTo) do
+			for _, merge in ipairs(merges) do
+				for _, id in ipairs(merge.AppliesTo) do
 					xpcall(function()
-						merge.MergeFunc(t.ObjectMergeFunc(id), id)
-					end, LuaDebugger.Log)
+							   merge.MergeFunc(t.ObjectMergeFunc(id), id)
+						   end, LuaDebugger.Log)
 				end
 			end
-		end
+		end,
 	},
 	player = {
 		Preload = function(t, manifest)
@@ -435,7 +440,7 @@ ModLoader.ManifestType = {
 		Load = function(t, manifest)
 			local pid = (ModLoader.ReservedPlayerIds or 8) + 1
 			local pd = manifest.Players or {}
-			for k,v in pairs(pd) do
+			for k, v in pairs(pd) do
 				pd[k] = pid
 				pid = pid + 1
 			end
@@ -451,7 +456,7 @@ ModLoader.ManifestType = {
 			if not f then
 				return
 			end
-			for k,v in pairs(f) do
+			for k, v in pairs(f) do
 				assert(i[k] == nil, "player name already in use")
 				i[k] = v
 			end
@@ -500,7 +505,7 @@ function ModLoader.DiscoverRequired(req, modlist, checkUserRequested, failuresTo
 			if m.Name == name then
 				found = true
 				checkfail(cmp(m.Version), "mod version missmatch: requested "..r.." has "..m.Name.."@"..m.Version.." already loading")
-				for _,s in ipairs(m.Settings) do
+				for _, s in ipairs(m.Settings) do
 					if sett[s.Key] then
 						checkfail(sett[s.Key] == s.Set, "mod setting missmatch: requested "..r.." has "..s.Key.."="..s.Set.." already loading")
 					end
@@ -524,7 +529,7 @@ function ModLoader.DiscoverRequired(req, modlist, checkUserRequested, failuresTo
 					table.insert(good and userreq or userfail, m.Name)
 				end
 				if good then
-					for _,s in ipairs(m.Settings) do
+					for _, s in ipairs(m.Settings) do
 						if sett[s.Key] then
 							s.Set = sett[s.Key]
 						elseif s.UI and modlist.UISettings[name] and modlist.UISettings[name][s.Key] then
@@ -600,7 +605,7 @@ function ModLoader.SortMods(modlist, failuresToList)
 		local c = contains(modlist.Incompatible, m.Name)
 		if c then
 			local with = "Map"
-			for _,mp in ipairs(modlist.Mods) do
+			for _, mp in ipairs(modlist.Mods) do
 				if contains(mp.Incompatible, m.Name) then
 					with = mp.Name
 					break
@@ -620,7 +625,7 @@ function ModLoader.SortMods(modlist, failuresToList)
 	---@param m ModpackDesc
 	---@return boolean
 	local function hasReqirements(m)
-		for _,e in ipairs(old) do
+		for _, e in ipairs(old) do
 			if contains(m.Override, e.Name) then
 				return false
 			end
@@ -667,25 +672,25 @@ function ModLoader.InitMod(mod)
 	if mod.DataMod and mod.LoaderPath ~= "" then
 		Script.Load(mod.LoaderPath)
 		xpcall(function()
-			ModLoader[mod.Name].Settings = {}
-			for _,s in ipairs(mod.Settings) do
-				local o = s.Set or s.Options[1]
-				if o == "true" then
-					---@diagnostic disable-next-line: undefined-field
-					ModLoader[mod.Name].Settings[s.Key] = true
-				elseif o == "false" then
-					---@diagnostic disable-next-line: undefined-field
-					ModLoader[mod.Name].Settings[s.Key] = false
-				else
-					---@diagnostic disable-next-line: undefined-field
-					ModLoader[mod.Name].Settings[s.Key] = o
-				end
-			end
-			---@diagnostic disable-next-line: undefined-field
-			ModLoader[mod.Name].Init(mod)
-		end, function(err)
-			CppLogic.ModLoader.InvalidModPackPanic("failed to initialize "..mod.Name..": "..err)
-		end)
+				   ModLoader[mod.Name].Settings = {}
+				   for _, s in ipairs(mod.Settings) do
+					   local o = s.Set or s.Options[1]
+					   if o == "true" then
+						   ---@diagnostic disable-next-line: undefined-field
+						   ModLoader[mod.Name].Settings[s.Key] = true
+					   elseif o == "false" then
+						   ---@diagnostic disable-next-line: undefined-field
+						   ModLoader[mod.Name].Settings[s.Key] = false
+					   else
+						   ---@diagnostic disable-next-line: undefined-field
+						   ModLoader[mod.Name].Settings[s.Key] = o
+					   end
+				   end
+				   ---@diagnostic disable-next-line: undefined-field
+				   ModLoader[mod.Name].Init(mod)
+			   end, function(err)
+				   CppLogic.ModLoader.InvalidModPackPanic("failed to initialize "..mod.Name..": "..err)
+			   end)
 	end
 end
 
@@ -706,7 +711,7 @@ function ModLoader.LoadMods(modlist)
 	local mapManifest = ModLoader.Manifest
 	ModLoader.Manifest = {}
 	-- s5x [n] ... [2] overrides [1]
-	for _,m in ipairs(modlist.Mods) do
+	for _, m in ipairs(modlist.Mods) do
 		ModLoader.InitMod(m)
 	end
 	ModLoader.MergeManifest(ModLoader.Manifest, mapManifest)
@@ -735,40 +740,40 @@ end
 --- discovers mods and loads them
 function ModLoader.RequireModList()
 	xpcall(function()
-		---@type ModList
-		ModLoader.ModList = {Mods = {}, Incompatible = {}, Failed = {}, UISettings = ModLoader.LoadUISettings()}
-		if ModLoader.MapInfo.IsSavegame then
-			local _, ml = ModLoader.ParseSaveGUID(ModLoader.MapInfo.MapGUID, ModLoader.MapInfo.MapName,
-				ModLoader.MapInfo.MapType, ModLoader.MapInfo.MapCampagnName
-			)
-			ModLoader.RequiredMods = ml
-		else
-			local r, i = CppLogic.ModLoader.MapGetModPacks(Framework.GetCurrentMapName(), Framework.GetCurrentMapTypeAndCampaignName())
-			if r[1] then
-				if not ModLoader.RequiredMods[1] then
-					ModLoader.RequiredMods = r
-				else
-					for _,m in ipairs(r) do
-						table.insert(ModLoader.RequiredMods, m)
-					end
-				end
-			end
-			ModLoader.ModList.Incompatible = i
-		end
-		ModLoader.DiscoverRequired(ModLoader.RequiredMods, ModLoader.ModList)
-		if not ModLoader.MapInfo.IsSavegame then
-			ModLoader.DiscoverUserRequested(ModLoader.ModList)
-			local log = ModLoader.ModList.UserRequestedLog
-			if LuaDebugger.Log and log and log ~= "" and log ~= " " then
-				LuaDebugger.Log(log)
-			end
-		end
-		ModLoader.SortMods(ModLoader.ModList)
-		ModLoader.LoadMods(ModLoader.ModList)
-		ModLoader.StoreModList(ModLoader.ModList)
-	end, function(msg)
-		CppLogic.ModLoader.InvalidModPackPanic(msg)
-	end)
+			   ---@type ModList
+			   ModLoader.ModList = {Mods = {}, Incompatible = {}, Failed = {}, UISettings = ModLoader.LoadUISettings()}
+			   if ModLoader.MapInfo.IsSavegame then
+				   local _, ml = ModLoader.ParseSaveGUID(ModLoader.MapInfo.MapGUID, ModLoader.MapInfo.MapName,
+														 ModLoader.MapInfo.MapType, ModLoader.MapInfo.MapCampagnName
+				   )
+				   ModLoader.RequiredMods = ml
+			   else
+				   local r, i = CppLogic.ModLoader.MapGetModPacks(Framework.GetCurrentMapName(), Framework.GetCurrentMapTypeAndCampaignName())
+				   if r[1] then
+					   if not ModLoader.RequiredMods[1] then
+						   ModLoader.RequiredMods = r
+					   else
+						   for _, m in ipairs(r) do
+							   table.insert(ModLoader.RequiredMods, m)
+						   end
+					   end
+				   end
+				   ModLoader.ModList.Incompatible = i
+			   end
+			   ModLoader.DiscoverRequired(ModLoader.RequiredMods, ModLoader.ModList)
+			   if not ModLoader.MapInfo.IsSavegame then
+				   ModLoader.DiscoverUserRequested(ModLoader.ModList)
+				   local log = ModLoader.ModList.UserRequestedLog
+				   if LuaDebugger.Log and log and log ~= "" and log ~= " " then
+					   LuaDebugger.Log(log)
+				   end
+			   end
+			   ModLoader.SortMods(ModLoader.ModList)
+			   ModLoader.LoadMods(ModLoader.ModList)
+			   ModLoader.StoreModList(ModLoader.ModList)
+		   end, function(msg)
+			   CppLogic.ModLoader.InvalidModPackPanic(msg)
+		   end)
 end
 
 --- serializes a modlist to a string
@@ -783,13 +788,13 @@ function ModLoader.SerializeModList(ml, noVers, select, defaultSetting, writeUI)
 		select = function() return true end
 	end
 	local s = ""
-	for _,m in ipairs(ml) do
+	for _, m in ipairs(ml) do
 		if select(m) then
 			s = s..";"..m.Name
 			if not noVers then
 				s = s.."@"..m.Version
 			end
-			for _,se in ipairs(m.Settings) do
+			for _, se in ipairs(m.Settings) do
 				if not se.UI or writeUI then
 					local to = se.Set
 					if not s and defaultSetting then
@@ -836,7 +841,7 @@ end
 ---@return fun(v:string):boolean validate
 ---@return table<string,string> settings
 function ModLoader.ParseModString(s)
-	local f,_, n, op, v, set = string.find(s, "^([%w_/\\]+)([@<>=]*)([%w_/\\%.]*)([\\?]?[%w\\?=]*)$")
+	local f, _, n, op, v, set = string.find(s, "^([%w_/\\]+)([@<>=]*)([%w_/\\%.]*)([\\?]?[%w\\?=]*)$")
 	if not f then
 		assert(false, "mod name is invalid: "..s)
 	end
@@ -900,14 +905,14 @@ function ModLoader.ParseModString(s)
 				return false
 			end
 		end
-	elseif op and op ~="" then
+	elseif op and op ~= "" then
 		assert(false, "invalid operator: "..s)
 	end
 	if not cmp then
 		cmp = function() return true end
 	end
 	local settings = {}
-	for k,v in string.gfind(set, "\\?(%w+)=(%w+)") do
+	for k, v in string.gfind(set, "\\?(%w+)=(%w+)") do
 		settings[k] = v
 	end
 	return n, cmp, settings
@@ -933,7 +938,7 @@ end
 --- @return ModpackDesc
 function ModLoader.LoadScriptMod(name)
 	local mod = CppLogic.ModLoader.GetModpackInfo(name)
-	assert(type(mod) ~="string")
+	assert(type(mod) ~= "string")
 	assert(mod.ScriptMod)
 	assert(not mod.DataMod)
 	mod.Archive = CppLogic.ModLoader.LoadModpackBBA(name)
@@ -949,15 +954,15 @@ end
 --- @return boolean
 function ModLoader.IsUserRequestedModWhitelisted(modname)
 	if modname == "test" or modname == "WideScreenMode" or modname == "BugFixes" or modname == "MPW_Core" or
-	modname == "MPW_CombatPlus" or modname == "MPW_AOE" or modname == "MPW_Territory" or modname == "QoL" or modname == "AdvancedUI" or
-	modname == "ExtraUI" or modname == "HookAdaptor" then
+		modname == "MPW_CombatPlus" or modname == "MPW_AOE" or modname == "MPW_Territory" or modname == "QualityOfLife" or modname == "AdvancedUI" or
+		modname == "HookAdaptor" then
 		return true
 	end
 	if not ModLoader.UserRequestedModWhitelisted then
 		local _, _, ur = CppLogic.ModLoader.MapGetModPacks(Framework.GetCurrentMapName(), Framework.GetCurrentMapTypeAndCampaignName())
 		ModLoader.UserRequestedModWhitelisted = ur
 	end
-	for _,s in ipairs(ModLoader.UserRequestedModWhitelisted) do
+	for _, s in ipairs(ModLoader.UserRequestedModWhitelisted) do
 		if s == modname then
 			return true
 		end
@@ -975,7 +980,7 @@ function ModLoader.DiscoverUserRequested(modlist, requested, failuresToList)
 	end
 	---@type string[]
 	local l
-	if type(requested)=="string" then
+	if type(requested) == "string" then
 		l = ModLoader.LoadModList(requested)
 	else
 		l = requested
@@ -995,13 +1000,13 @@ function ModLoader.LoadUISettings(requested)
 	end
 	---@type string[]
 	local l
-	if type(requested)=="string" then
+	if type(requested) == "string" then
 		l = ModLoader.LoadModList(requested)
 	else
 		l = requested
 	end
 	local t = {}
-	for _,m in ipairs(l) do
+	for _, m in ipairs(l) do
 		local n, _, s = ModLoader.ParseModString(m)
 		t[n] = s
 	end
@@ -1016,7 +1021,7 @@ function ModLoader.FillMissingManifestEntries(manifest)
 	end
 	local mt = ModLoader.ManifestTypes()
 	local function getdepr(d)
-		for _,m in ipairs(mt) do
+		for _, m in ipairs(mt) do
 			if m.Key == d then
 				return m
 			end
@@ -1046,7 +1051,7 @@ end
 ---@param name string
 ---@param into string|boolean|nil
 function ModLoader.LoadSTTOverride(name, into)
-	if type(into)~="string" then
+	if type(into) ~= "string" then
 		into = nil
 	end
 	local langs = ModLoader.LanguageOrder or {XNetworkUbiCom.Tool_GetCurrentLanguageShortName(), "en", "de"}
@@ -1076,7 +1081,7 @@ function ModLoader.ParseSaveGUID(guid, mapname, maptype, cname)
 	if g ~= mapguid then
 		return nil, nil
 	end
-	local ml = ModLoader.LoadModList(string.sub(guid, len+1))
+	local ml = ModLoader.LoadModList(string.sub(guid, len + 1))
 	return g, ml
 end
 

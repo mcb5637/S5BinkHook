@@ -460,7 +460,7 @@ shok::EntityId GGL::CBuilding::GetConstructionSite() const
 	return GetFirstAttachedToMe(shok::AttachmentType::CONSTRUCTION_SITE_BUILDING);
 }
 
-static inline int(__thiscall* const shok_build_getnearestfreeslot)(EGL::CGLEEntity* th, shok::Position* p) = reinterpret_cast<int(__thiscall*) (EGL::CGLEEntity*, shok::Position*)>(0x4AB02D);
+static inline int(__thiscall* const shok_build_getnearestfreeslot)(const EGL::CGLEEntity* th, shok::Position* p) = reinterpret_cast<int(__thiscall*) (const EGL::CGLEEntity*, shok::Position*)>(0x4AB02D);
 int GGL::CBuilding::GetNearestFreeConstructionSlotFor(shok::Position* p) const
 {
 	shok::EntityId cid = GetConstructionSite();
@@ -472,7 +472,7 @@ int GGL::CBuilding::GetNearestFreeConstructionSlotFor(shok::Position* p) const
 	return shok_build_getnearestfreeslot(consi, p);
 }
 
-int GGL::CBuilding::GetNearestFreeRepairSlotFor(shok::Position* p)
+int GGL::CBuilding::GetNearestFreeRepairSlotFor(shok::Position* p) const
 {
 	return shok_build_getnearestfreeslot(this, p);
 }
@@ -580,6 +580,11 @@ void EGL::CGLEEntity::Hurt(int dmg)
 	entityhurt(this, dmg);
 }
 
+bool EGL::CGLEEntity::Heal(int heal) {
+	auto* f = reinterpret_cast<bool(__thiscall* const)(EGL::CGLEEntity*, int)>(0x57b7ad);
+	return f(this, heal);
+}
+
 static inline void(__thiscall* const shok_entity_settasklistbyid)(EGL::CGLEEntity* th, shok::TaskListId tl, int t) = reinterpret_cast<void(__thiscall* const)(EGL::CGLEEntity*, shok::TaskListId, int)>(0x57B3B6);
 void EGL::CGLEEntity::SetTaskList(shok::TaskListId tl)
 {
@@ -609,11 +614,6 @@ static inline void(__thiscall* const entity_adddelayedevent)(EGL::CGLEEntity* th
 void EGL::CGLEEntity::AddDelayedEvent(BB::CEvent* ev)
 {
 	entity_adddelayedevent(this, ev, 0);
-}
-
-void EGL::CGLEEntity::Destroy()
-{
-	DestroyVT(0);
 }
 
 static inline bool(__stdcall* const entity_checkdodge)(EGL::CGLEEntity* th) = reinterpret_cast<bool(__stdcall*)(EGL::CGLEEntity*)>(0x50ABB9);
@@ -1265,7 +1265,7 @@ float EGL::CGLEEntity::CalculateDamageAgainstMe(int damage, shok::DamageClassId 
 		shok::LogString("ac 0 on type %i\n", getac.Data);
 	}
 	dmg -= static_cast<float>(geta.Data);
-	return dmg;
+	return std::max(dmg, 1.0f);
 }
 
 float EGL::CGLEEntity::ModifyDamage(int baseDamage, bool noCache) const
@@ -1627,6 +1627,12 @@ void NAKED_DEF EGL::CGLEEntity::OnCreateFixHPASM() {
 		ret;
 	}
 }
+
+bool __thiscall EGL::CGLEEntity::HealOverride(int heal) {
+	PerformHeal(heal, false);
+	return true; // gets ignored anyway
+}
+
 bool HookMaxHP_Hooked = false;
 void EGL::CGLEEntity::HookMaxHP()
 {
@@ -1637,10 +1643,12 @@ void EGL::CGLEEntity::HookMaxHP()
 	HookMaxHP_Hooked = true;
 	CppLogic::Hooks::SaveVirtualProtect vp{ 0x16, {
 		reinterpret_cast<void*>(0x57B798),
-		reinterpret_cast<void*>(0x571B93)
+		reinterpret_cast<void*>(0x571B93),
+		reinterpret_cast<void*>(0x592efd),
 	} };
 	CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x57B798), CppLogic::Hooks::MemberFuncPointerToVoid(&CGLEEntity::GetMaxHPOverride, 0), reinterpret_cast<void*>(0x57B7AD));
 	CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x571B93), &OnCreateFixHPASM, reinterpret_cast<void*>(0x571B98));
+	CppLogic::Hooks::RedirectCall(reinterpret_cast<void*>(0x592efd), CppLogic::Hooks::MemberFuncPointerToVoid(&CGLEEntity::HealOverride, 0));
 	GGL::CGLGUIInterface::HookFillDataHealth();
 }
 
@@ -1948,7 +1956,7 @@ void GGL::CSettler::Appear()
 
 void GGL::CSettler::EventGetArmorOverride(EGL::CEventGetValue_Int* ev) {
 	if (EventIsSoldier()) {
-		auto* l = GetEntityByID(GetFirstAttachedEntity(shok::AttachmentType::LEADER_SOLDIER));
+		auto* l = GetEntityByID(GetFirstAttachedToMe(shok::AttachmentType::LEADER_SOLDIER));
 		if (l == nullptr) {
 			Hurt(Health);
 			return;

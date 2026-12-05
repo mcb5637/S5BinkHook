@@ -1298,6 +1298,15 @@ namespace CppLogic::UI {
 				t->ClearFocus();
 			return 0;
 		}
+		void InputCustomWidgetSetEnabled(EGUIX::CBaseWidget* wi, bool e) {
+			auto* w = BB::IdentifierCast<EGUIX::CCustomWidget>(wi);
+			if (w == nullptr)
+				throw lua::LuaException{"not a customwidget"};
+			auto* t = dynamic_cast<CppLogic::Mod::UI::InputFocusWidget*>(w->CustomWidget);
+			if (t == nullptr)
+				throw lua::LuaException{"not a InputFocusWidget"};
+			t->SetEnabled(e);
+		}
 
 		int DumpVideoModes(luaext::State L) {
 			L.NewTable();
@@ -1801,6 +1810,7 @@ namespace CppLogic::UI {
 			luaext::FuncReference::GetRef<TextInputCustomWidgetSetIgnoreNextChar>("TextInputCustomWidgetSetIgnoreNextChar"),
 			luaext::FuncReference::GetRef<InputCustomWidgetHasFocus>("InputCustomWidgetHasFocus"),
 			luaext::FuncReference::GetRef<InputCustomWidgetSetFocus>("InputCustomWidgetSetFocus"),
+			luaext::FuncReference::GetRef<InputCustomWidgetSetEnabled>("InputCustomWidgetSetEnabled"),
 			luaext::FuncReference::GetRef<DumpVideoModes>("DumpVideoModes"),
 			luaext::FuncReference::GetRef<GetCameraData>("GetCameraData"),
 			luaext::FuncReference::GetRef<SetCameraData>("SetCameraData"),
@@ -2070,6 +2080,7 @@ namespace CppLogic::UI {
 			luaext::FuncReference::GetRef<CommandMove>("Entity_Move"),
 			luaext::FuncReference::GetRef<CommandPatrol>("Entity_Patrol"),
 			luaext::FuncReference::GetRef<CommandDonateResources>("Player_DonateResources"),
+			luaext::FuncReference::GetRef<LuaEventInterface::NetEvent<BB::CEvent, shok::NetEventIds::Escape>>("Game_Escape"),
 		};
 	} // namespace
 

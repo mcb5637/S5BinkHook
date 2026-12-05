@@ -190,6 +190,7 @@ namespace BB {
 		To* CastToIdentifier() {
 			return static_cast<To*>(CastToIdentifier(To::Identifier));
 		}
+		[[nodiscard]] const void* __stdcall CastToIdentifier(shok::ClassId id) const;
 	};
 
 	template<HasValidIdentifier CastTo, class CastFrom, HasValidIdentifier... AdditionalSubClasses>
@@ -360,6 +361,7 @@ namespace EGL {
 
 		// 44b46d fill ids of attachment thiscall(multimap, attachmenttype, vector<entityid>)
 		// 44b13d get number of attachment types thiscall(multimap, atype)
+		// 4acb00 on destroy call detach
 	};
 	class CEntityAttachmentProxy {
 	};

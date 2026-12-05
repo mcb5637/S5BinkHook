@@ -1085,6 +1085,19 @@ function CppLogic.Logic.DumpGameLogic() end
 --- @return number
 function CppLogic.Logic.GetResourceFromRaw(rt) end
 
+--- enables triggers for attraction limit calculation (Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_USAGE and Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_LIMIT)
+--- @param enabled boolean
+function CppLogic.Logic.EnableAttractionTriggers(enabled) end
+
+--- gets attraction trigger data (Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_USAGE and Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_LIMIT)
+--- @return number amount
+--- @return number player
+function CppLogic.Logic.AttractionTriggerGetData() end
+
+--- sets attraction trigger amount (Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_USAGE and Events.CPPLOGIC_EVENT_CALCULATE_ATTRACTION_LIMIT)
+--- @param amount number
+function CppLogic.Logic.AttractionTriggerSetData(amount) end
+
 --- ui command callback.
 --- func parameters are (eventId, eventData, writeback).
 --- function can return true to skip further event execution.
@@ -1533,6 +1546,21 @@ function CppLogic.Entity.EntityIteratorCount(...) end
 --- @return number range
 function CppLogic.Entity.EntityIteratorGetNearest(...) end
 
+---@class CppLogicIteratorSortedTableEntry
+---@field Id number
+---@field RangeSquared number
+---@field Priority number
+
+--- turns an iterator to a sorted table. sorted by Priority first descending, RangeSquared second ascending.
+--- @param iter fun():number,number,number
+--- @return CppLogicIteratorSortedTableEntry[]
+function CppLogic.Entity.EntityIteratorToSortedTable(iter) end
+
+--- turns an iterator to a sorted table. sorted by Priority first descending, RangeSquared second ascending.
+--- @param iter fun():number,number,number
+--- @return number[]
+function CppLogic.Entity.EntityIteratorToSortedTableIdOnly(iter) end
+
 --- checks an entity agains a predicate.
 --- @param id number entity
 --- @param pred Predicate
@@ -1659,7 +1687,7 @@ function CppLogic.Entity.Predicates.IsAlive() end
 --- @return Predicate
 function CppLogic.Entity.Predicates.IsNotInBuilding() end
 
---- creates a predicate that checks for buildings under construction
+--- creates a predicate that checks for buildings under construction. (not of class GGL::CConstructionSite)
 --- @return Predicate
 function CppLogic.Entity.Predicates.IsConstructionSite() end
 
@@ -1667,6 +1695,11 @@ function CppLogic.Entity.Predicates.IsConstructionSite() end
 --- @param sec number
 --- @return Predicate
 function CppLogic.Entity.Predicates.IsInSector(sec) end
+
+--- creates a predicate that checks for free construction/repair slots, reachable from pos.
+--- @param pos Position
+--- @return Predicate
+function CppLogic.Entity.Predicates.HasFreeSerfSlot(pos) end
 
 ---@alias entity number|string
 
@@ -3147,6 +3180,10 @@ function CppLogic.EntityType.Settler.WorkerGetWorktimeData(et) end
 ---@return number amount
 function CppLogic.EntityType.Settler.WorkerGetRefinerData(et) end
 
+--- searches all settler types for missing die animations
+--- @return table<string,string>
+function CppLogic.EntityType.Settler.SearchMissingDieAnims() end
+
 --- number of settlers this building (villagecenter) supports.
 --- @param ty number entitytype
 --- @return number slots
@@ -3200,7 +3237,7 @@ function CppLogic.Technology.GetResearchInfo(tid) end
 --- @param cost CostInfo cost info (optional)
 function CppLogic.Technology.SetResearchInfo(tid, time, cost) end
 
---- current researc progress.
+--- current research progress.
 --- @param player number
 --- @param tid number|string
 --- @return number
@@ -3881,15 +3918,22 @@ CppLogic.UI.TextInputCustomWidgetEvent = {
 	Validate = 2,
 }
 
----sets the ignore next char of a CppLogic::Mod::UI::TextInputCustomWidget.
+---gets if a CppLogic::Mod::UI::TextInputCustomWidget has input focus.
 ---@param id number|string
 ---@return boolean
 function CppLogic.UI.InputCustomWidgetHasFocus(id) end
 
----sets the ignore next char of a CppLogic::Mod::UI::TextInputCustomWidget.
+---sets input focus of a CppLogic::Mod::UI::TextInputCustomWidget.
+---(clears focus of all others, if f is true).
 ---@param id number|string
 ---@param f boolean
 function CppLogic.UI.InputCustomWidgetSetFocus(id, f) end
+
+---enables/disables a CppLogic::Mod::UI::TextInputCustomWidget.
+---if disabled, the widget cant have input focus.
+---@param id number|string
+---@param e boolean
+function CppLogic.UI.InputCustomWidgetSetEnabled(id, e) end
 
 ---gets camera data
 ---@return number lookAtX
@@ -4125,6 +4169,9 @@ function CppLogic.UI.Commands.BombCannonCombo_Activate(id, p) end
 ---@param resType number
 ---@param am number
 function CppLogic.UI.Commands.Player_DonateResources(target_player, resType, am) end
+
+---sends escape event
+function CppLogic.UI.Commands.Game_Escape() end
 
 --- loads an entitytype from a xml file (data/config/entities/typename.xml).
 --- the entitytype gets automatically removed/reloaded on leaving the map.
@@ -4568,6 +4615,10 @@ function CppLogic.ModLoader.SetModPackList(l) end
 --- gets the modpack list for savegames or nil.
 --- @return string|nil
 function CppLogic.ModLoader.GetModPackList() end
+
+--- mainmenu only, shows a meessagebox for MainMenu ModPack loading.
+--- @param msg string
+function CppLogic.ModLoader.InvalidMainMenuModpackMsg(msg) end
 
 --- resets the global CppLogic.
 --- useful if you dont want to use FrameworkWrapper to prevent savegames to override it.

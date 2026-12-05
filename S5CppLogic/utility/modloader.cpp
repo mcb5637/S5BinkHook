@@ -86,6 +86,18 @@ void CppLogic::ModLoader::ModLoader::Init(luaext::State L, const char* mappath, 
 			L.Pop(1);
 		}
 	}
+	L.Push("FixExtraPlayers");
+	L.GetTableRaw(-2);
+	if (L.IsFunction(-1)) {
+		if (L.PCall(0, 0) != lua::ErrorCode::Success) {
+			auto s = std::format("Initialize error: {}", L.ToDebugString(-1));
+			Log(L, s.c_str());
+			L.Pop(1);
+		}
+	}
+	else {
+		L.Pop(1);
+	}
 	Framework::AGameModeBase::DoNotRemoveNextArchive = keeparchive;
 	RemoveLib(L);
 	L.SetTop(t);
@@ -1564,6 +1576,10 @@ void CppLogic::ModLoader::ModLoader::EntityTypeRefreshPostModify(shok::EntityTyp
 		cw->Renderer.TextureData.ReloadWorkerIcons();
 }
 
+void CppLogic::ModLoader::ModLoader::InvalidMainMenuModpackMsg(std::string_view msg) {
+	MessageBoxA(nullptr, msg.data(), "MainMenu ModLoader failure, ignoring all ModPacks", MB_OK);
+}
+
 void CppLogic::ModLoader::ModLoader::Log(luaext::State L, const char* log)
 {
 	shok::LogString("ModLoader: %s\n", log);
@@ -1604,8 +1620,9 @@ void CppLogic::ModLoader::ModLoader::Initialize()
 
 void CppLogic::ModLoader::ModLoader::Cleanup(Framework::CMain::NextMode n)
 {
-	if (((*Framework::CMain::GlobalObj)->CurrentMode != Framework::CMain::Mode::MainMenu)) {
+	if ((*Framework::CMain::GlobalObj)->CurrentMode != Framework::CMain::Mode::MainMenu) {
 		luaext::State L{ *EScr::CScriptTriggerSystem::GameState };
+		(*EScr::CScriptTriggerSystem::GlobalObj)->TriggerSystemDisabled = true;
 		ModPackList = "";
 
 		Log(L, "Cleanup");
@@ -1645,7 +1662,7 @@ void CppLogic::ModLoader::ModLoader::Cleanup(Framework::CMain::NextMode n)
 			for (EGL::CGLEEntity* a : it) {
 				if (man->GetDisplayForEntity(a->EntityId))
 					man->DestroyDisplayForEntity(a->EntityId);
-				a->Destroy();
+				a->Destroy(true);
 			}
 			(*EGL::CGLEGameLogic::GlobalObj)->ClearToDestroy();
 		}

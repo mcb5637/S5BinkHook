@@ -114,8 +114,10 @@ namespace EGL {
 		static constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x3F2913E0);
 
 	private:
-		virtual void OnDestroy(int i) = 0;
-		virtual void DestroyVT(int i) = 0;
+		virtual void OnDestroy(bool mapExit) = 0;
+	public:
+		virtual void Destroy(bool mapExit = false) = 0;
+	private:
 		virtual void InitializeFromCreator(const EGL::CGLEEntityCreator* cr) = 0; // 5
 		virtual void CopyToCreator(EGL::CGLEEntityCreator* cr) const = 0;
 		virtual void OnCreated() = 0;
@@ -238,6 +240,7 @@ namespace EGL {
 		// but does not remove id->name mapping
 		void SetScriptName(const char* n);
 		void Hurt(int dmg);
+		bool Heal(int heal);
 		void SetTaskList(shok::TaskListId tl);
 		void SetTaskList(EGL::CGLETaskList* tl);
 		EGL::CGLETaskList* GetCurrentTaskList();
@@ -252,8 +255,6 @@ namespace EGL {
 		[[nodiscard]] bool IsDead() const;
 		[[nodiscard]] shok::AccessCategory GetAccessCategory() const;
 		std::tuple<float, bool> __thiscall GetBaseExploration();
-
-		void Destroy();
 
 		[[nodiscard]] shok::EntityId GetFirstAttachedToMe(shok::AttachmentType attachmentId) const; // other -> this
 		[[nodiscard]] shok::EntityId GetFirstAttachedEntity(shok::AttachmentType attachmentId) const; // this -> other
@@ -322,6 +323,7 @@ namespace EGL {
 		friend class GGL::CGLGUIInterface;
 		static void __thiscall OnCreateFixHP(CGLEEntity* th, const EGL::CGLEEntityCreator* c);
 		static void NAKED_DECL OnCreateFixHPASM();
+		bool __thiscall HealOverride(int heal);
 
 	public:
 		static shok::TaskExecutionResult(*LuaTaskListCallback)(EGL::CGLEEntity* e, int val); // 0 next task, 1 state changed, 2 tasklist changed, 3 lua task repeat
@@ -358,6 +360,8 @@ namespace EGL {
 		// defined states: SetNextTaskList
 
 		// add to idmanager 57B1E6()
+		// remove from region & player 57a91a
+		// remove blocking & script trigger destroy 57c065
 	};
 #ifdef __INTELLISENSE__
 #pragma diag_suppress 2784
@@ -688,7 +692,7 @@ namespace GGL {
 
 		[[nodiscard]] shok::EntityId GetConstructionSite() const;
 		int GetNearestFreeConstructionSlotFor(shok::Position* p) const;
-		int GetNearestFreeRepairSlotFor(shok::Position* p);
+		int GetNearestFreeRepairSlotFor(shok::Position* p) const;
 		[[nodiscard]] bool IsConstructionFinished() const;
 		bool IsIdle(bool forRecruitemnt = false, bool ignoreAlarm = false);
 		shok::TechnologyId GetTechnologyInResearch();
@@ -723,6 +727,7 @@ namespace GGL {
 		// defined events: IsConvertible, GetArmorClass, GetArmor, OnAttackedBy, WorkerAlarmMode_Enable, WorkerAlarmMode_Disable
 
 		// 4a9db6 add construction progress(float)
+		// 4ab0d4 get logic props
 
 		static std::vector<shok::AdditionalTechModifier> ConstructionSpeedModifiers;
 		static void EnableConstructionSpeedTechs();

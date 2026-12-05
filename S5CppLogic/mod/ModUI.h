@@ -101,6 +101,7 @@ namespace CppLogic::Mod::UI {
 
 	class InputFocusWidget {
 		bool Active = false;
+		bool Enabled = true;
 	protected:
 
 		bool CheckFocusEvent(BB::CEvent* ev);
@@ -109,6 +110,8 @@ namespace CppLogic::Mod::UI {
 		void GetFocus();
 		void ClearFocus();
 		[[nodiscard]] bool HasFocus() const;
+		[[nodiscard]] bool IsEnabled() const;
+		void SetEnabled(bool e);
 	};
 
 	class TextInputCustomWidget : public BB::IObject, public EGUIX::ICustomWidget, public InputFocusWidget {

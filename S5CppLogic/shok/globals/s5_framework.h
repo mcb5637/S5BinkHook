@@ -643,6 +643,9 @@ namespace Framework {
 
 		// 40adfd read GDB
 
+		// 407441 WNDPROC
+		// 7ffca4 bool window is active
+
 		// 40b528 init sound default values
 		struct SoundConfig {
 			bool uk = true;

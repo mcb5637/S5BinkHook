@@ -309,6 +309,8 @@ bool CppLogic::Mod::UI::InputFocusWidget::CheckFocusEvent(BB::CEvent* ev)
 }
 void CppLogic::Mod::UI::InputFocusWidget::GetFocus()
 {
+	if (!Enabled)
+		return;
 	BB::CEvent ev{ shok::InputEventIds::ClearFocus };
 	EGUIX::WidgetLoader::GlobalObj()->RootWid->HandleEvent(&ev, &ev);
 	Active = true;
@@ -320,6 +322,16 @@ void CppLogic::Mod::UI::InputFocusWidget::ClearFocus()
 bool CppLogic::Mod::UI::InputFocusWidget::HasFocus() const
 {
 	return Active;
+}
+
+bool CppLogic::Mod::UI::InputFocusWidget::IsEnabled() const {
+	return Enabled;
+}
+
+void CppLogic::Mod::UI::InputFocusWidget::SetEnabled(bool e) {
+	Enabled = e;
+	if (!Enabled)
+		Active = false;
 }
 
 
@@ -403,7 +415,7 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget*
 	else if (ev->IsEvent(shok::InputEventIds::MouseButtonDown)) { // NOLINT(*-branch-clone)
 		return true;
 	}
-	else if (ev->IsEvent(shok::InputEventIds::MouseWheel) && ScrollDelta() != 0) {
+	else if (ev->IsEvent(shok::InputEventIds::MouseWheel) && ScrollDelta() != 0 && IsEnabled()) {
 		if (auto* me = BB::IdentifierCast<BB::CMouseEvent>(ev)) {
 			std::string r{};
 			bool changed = false;

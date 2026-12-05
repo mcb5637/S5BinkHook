@@ -78,6 +78,13 @@ namespace CppLogic::Entity {
 			return 1;
 		}
 		void PredicateAndAutoCreate(luaext::State L) { // clear stack after creating and predicate
+			if (L.GetTop() == 0 || L.IsNoneOrNil(1)) {
+				L.SetTop(0);
+				L.NewUserClass<Iterator::PredicateAll<EGL::CGLEEntity>>();
+				return;
+			}
+			if (L.GetTop() == 1)
+				return;
 			PredicateAnd(L);
 			L.Insert(1);
 			L.SetTop(1);
@@ -209,10 +216,13 @@ namespace CppLogic::Entity {
 			return 1;
 		}
 
+		int PredicateHasFreeSerfSlot(luaext::State L) {
+			L.NewUserClass<CppLogic::Iterator::EntityPredicateHasFreeSerfSlot>(L.CheckPos(1));
+			return 1;
+		}
+
 		int EntityIteratorTableize(luaext::State L) {
-			if (L.GetTop() > 1) { // auto create an and predicate
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 			int index = 1;
 			L.NewTable();
@@ -226,9 +236,7 @@ namespace CppLogic::Entity {
 		}
 
 		int EntityIteratorCount(luaext::State L) {
-			if (L.GetTop() > 1) { // auto create an and predicate
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 			CppLogic::Iterator::GlobalEntityIterator it{pred};
 			L.Push(it.Count());
@@ -236,9 +244,7 @@ namespace CppLogic::Entity {
 		}
 
 		int EntityIteratorGetNearest(luaext::State L) {
-			if (L.GetTop() > 1) { // auto create an and predicate
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 			CppLogic::Iterator::GlobalEntityIterator it{pred};
 			float maxR = -1;
@@ -270,9 +276,7 @@ namespace CppLogic::Entity {
 			return 3;
 		}
 		int LEntityIterator(luaext::State L) {
-			if (L.GetTop() > 1) { // auto create an and predicate
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 
 			L.NewUserClass<CppLogic::Iterator::GlobalEntityIterator>(pred); // upvalue of func
@@ -308,11 +312,9 @@ namespace CppLogic::Entity {
 			auto acf = static_cast<shok::AccessCategoryFlags>(L.CheckInt(3));
 			L.Remove(3);
 			L.Remove(2);
+			L.Remove(1);
 			L.NewUserClass<CppLogic::Iterator::PredicateInRect<EGL::CGLEEntity>>(area);
-			if (L.GetTop() > 1) { // auto create an and predicate
-				L.Replace(1);
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 
@@ -328,11 +330,9 @@ namespace CppLogic::Entity {
 			auto acf = static_cast<shok::AccessCategoryFlags>(L.CheckInt(3));
 			L.Remove(3);
 			L.Remove(2);
+			L.Remove(1);
 			L.NewUserClass<CppLogic::Iterator::PredicateInCircle<EGL::CGLEEntity>>(p, r * r);
-			if (L.GetTop() > 1) { // auto create an and predicate
-				L.Replace(1);
-				PredicateAndAutoCreate(L);
-			}
+			PredicateAndAutoCreate(L);
 
 			auto* pred = L.CheckUserClass<CppLogic::Iterator::Predicate<EGL::CGLEEntity>>(1);
 
@@ -341,6 +341,36 @@ namespace CppLogic::Entity {
 			L.Push(); // state
 			L.Push(); // initial value
 			return 3;
+		}
+
+		template<bool idOnly>
+		int EntityIteratorToSortedTable(luaext::State L) {
+			L.CheckType(1, lua::LType::Function);
+			if (L.Debug_GetUpvalue(1, 1) == nullptr)
+				throw lua::LuaException{"no upvalue"};
+			auto* iter = L.CheckUserClass<Iterator::ManagedIterator<EGL::CGLEEntity>>(-1);
+			auto d = iter->GetSorted();
+			L.NewTable();
+			int i = 1;
+			for (const auto& e : d) {
+				if constexpr (!idOnly) {
+					L.NewTable();
+					L.Push("Id");
+					L.Push(e.Object->EntityId);
+					L.SetTableRaw(-3);
+					L.Push("RangeSquared");
+					L.Push(e.Range);
+					L.SetTableRaw(-3);
+					L.Push("Priority");
+					L.Push(e.Priority);
+					L.SetTableRaw(-3);
+				}
+				else {
+					L.Push(e.Object->EntityId);
+				}
+				L.SetTableRaw(-2, i++);
+			}
+			return 1;
 		}
 
 		int CheckPredicate(luaext::State L) {
@@ -2158,6 +2188,8 @@ namespace CppLogic::Entity {
 			luaext::FuncReference::GetRef<PlayerEntityIterator>("PlayerEntityIterator"),
 			luaext::FuncReference::GetRef<RegionEntityIteratorRect>("RegionEntityIteratorRect"),
 			luaext::FuncReference::GetRef<RegionEntityIteratorCircle>("RegionEntityIteratorCircle"),
+			luaext::FuncReference::GetRef<EntityIteratorToSortedTable<false>>("EntityIteratorToSortedTable"),
+			luaext::FuncReference::GetRef<EntityIteratorToSortedTable<true>>("EntityIteratorToSortedTableIdOnly"),
 			luaext::FuncReference::GetRef<EntityIteratorGetNearest>("EntityIteratorGetNearest"),
 			luaext::FuncReference::GetRef<EntityIteratorCount>("EntityIteratorCount"),
 			luaext::FuncReference::GetRef<CheckPredicate>("CheckPredicate"),
@@ -2203,6 +2235,7 @@ namespace CppLogic::Entity {
 			luaext::FuncReference::GetRef<PredicateOfUpgradeCategory>("OfUpgradeCategory"),
 			luaext::FuncReference::GetRef<PredicateIsAlive>("IsAlive"),
 			luaext::FuncReference::GetRef<PredicateIsNotInBuilding>("IsNotInBuilding"),
+			luaext::FuncReference::GetRef<PredicateHasFreeSerfSlot>("HasFreeSerfSlot"),
 			luaext::FuncReference::GetRef<PredicateIsBuildingOrConstructionSite>("IsBuildingOrConstructionSite"),
 			luaext::FuncReference::GetRef<PredicateIsConstructionSite>("IsConstructionSite"),
 			luaext::FuncReference::GetRef<PredicateIsInSector>("IsInSector"),

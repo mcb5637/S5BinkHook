@@ -329,7 +329,7 @@ int GGL::CCircularAttack::TaskSpecialAttackOverride(EGL::CGLETaskArgs*) {
 	if (CAProps->Effect != shok::EffectTypeId::Invalid) {
 		EGL::CGLEEffectCreator cr{};
 		cr.EffectType = CAProps->Effect;
-		cr.CurrentPos = static_cast<shok::Position&>(e->Position);
+		cr.StartPos = static_cast<shok::Position&>(e->Position);
 		(*EGL::CGLEGameLogic::GlobalObj)->CreateEffect(&cr);
 	}
 	return 0;
@@ -844,7 +844,7 @@ void __thiscall GGL::CLeaderBehavior::CheckRegen()
 		PerformRegeneration();
 	if (CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.LeaderFixIdleSoldierBattle) {
 		auto sol = e->ObservedEntities.ForKeys(shok::AttachmentType::LEADER_SOLDIER);
-		if (sol.begin() != sol.end()) {
+		if (sol.begin() != sol.end() && e->CurrentTaskListID == LeaderBehProps->BattleTaskList) {
 			auto tar = e->GetFirstAttachedEntity(shok::AttachmentType::ATTACKER_COMMAND_TARGET);
 			if (tar != shok::EntityId::Invalid) {
 				if (EGL::CGLEEntity::GetEntityByID(sol.begin()->second.EntityId)->GetFirstAttachedEntity(shok::AttachmentType::ATTACKER_TARGET) == shok::EntityId::Invalid) {

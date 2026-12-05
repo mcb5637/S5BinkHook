@@ -93,6 +93,7 @@ namespace ECore {
 		virtual void uk() = 0;
 		virtual void uk2() = 0;
 	public:
+		// 0 for the current active mng, 1 exists too, no idea what it does
 		virtual CReplayMgr* Get(int) = 0;
 
 		static inline CReplaySystem** const GlobalObj = reinterpret_cast<CReplaySystem**>(0x886ba4);
@@ -465,6 +466,7 @@ namespace Framework {
 
 		// ctor 40f6b5
 		// load save 40fa48
+		// start map 40f770
 
 		static void (*PreUpdate)();
 		static void HookUpdate();
@@ -484,6 +486,8 @@ namespace Framework {
 			virtual void __stdcall PostEvent(BB::CEvent* ev) override;
 		};
 		CNetworkEvent NetworkEvent;
+
+		// start map 40f491
 
 		static inline constexpr int vtp = 0x7631BC;
 	};

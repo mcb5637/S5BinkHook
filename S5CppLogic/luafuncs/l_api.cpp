@@ -768,6 +768,12 @@ namespace CppLogic::API {
 			m->Data.ReplayToLoad = name;
 			m->ToDo = Framework::CMain::NextMode::LoadReplay;
 		}
+
+		bool IsReplayRunning() {
+			auto* rpm = *ECore::CReplaySystem::GlobalObj;
+			auto* rpl = rpm->Get(0);
+			return rpl->ReplayHandler->PlaybackStore != nullptr;
+		}
 	}
 
 	constexpr std::array API{
@@ -811,6 +817,7 @@ namespace CppLogic::API {
 			luaext::FuncReference::GetRef<BitSR>("BitShiftRight"),
 			luaext::FuncReference::GetRef<ListReplays>("ListReplays"),
 			luaext::FuncReference::GetRef<StartReplay>("StartReplay"),
+			luaext::FuncReference::GetRef<IsReplayRunning>("IsReplayRunning"),
 #ifdef DEBUG_FUNCS
 			luaext::FuncReference::GetRef<WriteTriggers>("WriteTriggers"),
 			luaext::FuncReference::GetRef<GenerateClassSchemas>("GenerateClassSchemas"),

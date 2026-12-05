@@ -137,9 +137,12 @@ namespace EGL {
 	class CFlyingEffectProps;
 	class CGLETaskArgsThousandths;
 	class CGLETerrainLowRes;
+	class CGLETerrainHiRes;
 	class CPlayerEntityIterator;
 	class CGLEEffectProps;
 	class CGLEEntitiesDisplay;
+	class CGLEGameLogic;
+	class CGLEGUIInterface;
 
 	template<class T, unsigned int id>
 	requires (std::same_as<T, bool>&& id == 0x65DE8317) || (std::same_as<T, int> && id == 0x483040E7) || (std::same_as<T, float> && id == 0x578EE8F7)

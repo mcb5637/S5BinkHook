@@ -104,7 +104,7 @@ namespace ESnd {
 		virtual void __stdcall Set3DPosition(float x, float y, float z) = 0;
 		virtual void __stdcall Set3DOrientation(float, float, float, float, float, float) = 0; // 5 parameters??
 	private:
-		virtual void __stdcall uk1(int, int) = 0;
+		virtual void __stdcall uk1(EGL::CGLEGameLogic*, ESnd::IAmbientSoundInfo*) = 0;
 		virtual void __stdcall uk2(int) = 0;
 		virtual int __stdcall uk3() = 0;
 	public:
@@ -151,9 +151,12 @@ namespace ESnd {
 		PADDINGI(1);
 		float Voice2VolumeAdjustment = 0.0f;
 		AmbientSoundManager AmbientSound; // 75
-		PADDINGI(8);
+		PADDINGI(3);
+		EGL::CGLEGameLogic* GameLogic = nullptr;
+		PADDINGI(4);
 		float AmbientVolumeAdjustment = 0.0f;
-		PADDING(40);
+		ESnd::IAmbientSoundInfo* AmbientSoundInfo = nullptr;
+		PADDING(36);
 		bool PausedAll = false;
 		bool Paused3D = false;
 		PADDING(2);
@@ -170,5 +173,8 @@ namespace ESnd {
 	};
 	static_assert(offsetof(CSoESound, UnknownVector) == 34 * 4);
 	static_assert(offsetof(CSoESound, AmbientSound) == 75 * 4);
+	static_assert(offsetof(CSoESound, AmbientSoundInfo) == 356);
+	static_assert(offsetof(CSoESound, PausedAll) == 396);
+	static_assert(sizeof(CSoESound) == 400);
 	//constexpr int i = offsetof(CSoESound, Music) / 4;
 }

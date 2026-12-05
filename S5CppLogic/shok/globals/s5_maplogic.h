@@ -5,6 +5,7 @@
 #include <shok/s5_forwardDecls.h>
 #include <shok/s5_baseDefs.h>
 #include <luaext.h>
+#include <shok/ui/s5_ui.h>
 
 namespace EGL {
 	class CMapProps;
@@ -122,6 +123,7 @@ namespace EGL {
 		virtual ~IRegionInfo() = default;
 	};
 	class CRegionInfo : public IRegionInfo {
+		PADDINGI(1);
 		static inline constexpr int vtp = 0x783878;
 	};
 
@@ -206,6 +208,7 @@ namespace EGL {
 		static inline CGLELandscape** const GlobalObj = reinterpret_cast<EGL::CGLELandscape**>(0x898B84);
 		// 0x58E8B0 is blocked by water cdecl(int) as y*mapsize+x
 		// 0x58E830 get water blocked cdecl(int) ->0x20000000 if blocked else 0x10000000
+		// 578585 get lowres
 	private:
 		void RemoveSingleBlockingPoint(int x, int y, BlockingMode mode) const; // this probably got inlined by the compiler originally...
 	};
@@ -468,10 +471,31 @@ namespace EGL {
 		static constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x33ca7b88);
 	};
 
+	class IEntitiesSound {
+
+	};
+	class CEntitiesSound : public IEntitiesSound {
+		// just vtable
+		static inline constexpr int vtp = 0x7838b0;
+	};
+
+	class IGLEEffectsDisplay {
+
+	};
+	class CGLEEffectsDisplay : public IGLEEffectsDisplay {
+		// just vtable
+		static inline constexpr int vtp = 0x78389c;
+	};
+
 	using RandomNumberGenerator = std::linear_congruential_engine<uint32_t, 1812433253, 1, 0>;
 	static_assert(sizeof(RandomNumberGenerator) == 4);
 	class CGLEGameLogic : public IGLEGameLogic {
-		PADDINGI(6);
+		EGL::CGLEEntitiesDisplay* EntitiesDisplay = nullptr;
+		EGL::CEntitiesSound* EntitiesSound = nullptr;
+		EGL::CGLEEffectsDisplay* EffectsDisplay = nullptr;
+		EGL::CGLEGUIInterface* GUIInterface = nullptr;
+		PADDINGI(1);
+		EGL::CRegionInfo* RegionInfo = nullptr;
 		LogicGameTime* InGameTime = nullptr; // 7
 		GGlue::WaterPropsLogic* WaterPropsLogic = nullptr;
 		EGL::CGLELandscape* Landscape = nullptr; // 9
@@ -484,23 +508,23 @@ namespace EGL {
 		EGL::CGLEScripting* Scripting = nullptr;
 		BB::IPostEvent* GGL_GameLogic_NeteventHandler = nullptr;
 		RandomNumberGenerator RNG; // 34 pretty sure this is not c++ std originally, but this one does the same as the original.
-		// 140 something entity distance check?
+		PADDINGI(1); // 140 something entity distance check?
 
 	private:
-		virtual void unknown1() = 0;
+		virtual void Destroy() = 0;
 	public:
 		virtual ~CGLEGameLogic() = default; // 2
 	private:
-		virtual int get2ndmember() = 0;
-		virtual void unknown3() = 0;
-		virtual int get1stmember() = 0; // 5
-		virtual void unknown4() = 0;
-		virtual void unknown5() = 0;
-		virtual void unknown6() = 0;
-		virtual void unknown7() = 0;
+		virtual EGL::CEntitiesSound* GetEntitiesSound() = 0;
+		virtual EGL::CGLEGUIInterface* GetGUIInterface() = 0;
+		virtual EGL::CGLEEntitiesDisplay* GetEntitiesDisplay() = 0; // 5
+		virtual EGL::CGLEEffectsDisplay* GetEffectsDisplay() = 0;
+		virtual EGL::CGLETerrainHiRes* GetLandscapeHiRes() = 0;
+		virtual EGL::CGLETerrainLowRes* GetLandscapeLowRes() = 0;
+		virtual EGL::CGLELandscape* GetLandscape() = 0;
 		virtual void unknown8() = 0; // 10
 		virtual void unknown9() = 0;
-		virtual void unknown10() = 0;
+		virtual EGL::CRegionInfo* GetRegionInfo() = 0;
 		virtual void Tick() = 0;
 		virtual int GetTickVT() = 0;
 		virtual void StartMap(const char* mapPath) = 0; // 15
@@ -519,6 +543,8 @@ namespace EGL {
 	public:
 
 		static inline constexpr int vtp = 0x7839CC;
+
+		// ctor 573a36
 
 		shok::EntityId CreateEntity(EGL::CGLEEntityCreator* cr);
 		[[nodiscard]] int GetTimeMS() const;
@@ -542,6 +568,7 @@ namespace EGL {
 		static void NAKED_DECL LoadMapscriptOverrideASM();
 	};
 	static_assert(offsetof(CGLEGameLogic, RNG) == 4 * 34);
+	static_assert(sizeof(CGLEGameLogic) == 144);
 	//constexpr int i = offsetof(CGLEGameLogic, RNG)/4;
 
 	class IEntityDisplayIterator;

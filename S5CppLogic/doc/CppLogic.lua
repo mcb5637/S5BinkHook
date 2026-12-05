@@ -1414,6 +1414,18 @@ function RNG:Number(min, max) end
 --- @return RNG rng
 function CppLogic.API.CreateRandomNumberGenerator(seed) end
 
+--- gets a list of all replay files
+--- @return string[]
+function CppLogic.API.ListReplays() end
+
+--- starts a replay
+--- @param filename string including extension
+function CppLogic.API.StartReplay(filename) end
+
+--- gets, if a replay is currently running
+--- @return boolean
+function CppLogic.API.IsReplayRunning() end
+
 --- deals damage to a target.
 --- calls respective hurt entity trigger.
 --- @param target number entity to be damaged

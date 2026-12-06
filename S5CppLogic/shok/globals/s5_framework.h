@@ -52,7 +52,7 @@ namespace ECore {
 		static inline constexpr int vtp = 0x77F2C8;
 		// 5472A7 ctor
 		// 5474f9 setup output file (const char* filepath)
-		// 547438 setup store 1 (GS3DTools::CGUIReplaySystem*)
+		// 547438 setup savegame store (GS3DTools::CGUIReplaySystem*)
 		// 54730b write event (BB::CEvent*)
 		// 5475b0 load savegame events (tick)
 		// 54732a update
@@ -124,7 +124,9 @@ namespace GS3DTools {
 		static inline constexpr int vtp = 0x761D34;
 		static inline BB::SerializationData* SerializationData = reinterpret_cast<BB::SerializationData*>(0x84E7D0);
 
-		// ctor 40305a
+		CMapData();
+		~CMapData();
+
 		// operator== 4093d1
 	};
 	static_assert(offsetof(CMapData, MapGUID) == 16 * 4);
@@ -515,7 +517,7 @@ namespace Framework {
 			// CppLogic only
 			LoadReplay = 100,
 		};
-
+		struct SUserPaths;
 
 		Mode CurrentMode; // 1 mainmenu, 2 ingame (sp?)
 		struct DataT {
@@ -543,9 +545,13 @@ namespace Framework {
 			PADDINGI(1);
 
 			// ctor 40976a
+			// dtor 4095ae
 			// get replay 409218 () -> char*
 			// get gui replay 40922c() -> char*
 			// get savegame 409240() -> char*
+
+			// loads replay for playback
+			bool LoadReplayData(const char* replayFile,GS3DTools::CMapData* to, SUserPaths* up);
 		};
 
 		DataT Data;
@@ -619,8 +625,9 @@ namespace Framework {
 				Temp_MiniDump; // 77
 			shok::String Empties[7];
 
-			// format replay path 518b16 static cdecl(const char*, SUserPaths*)->const char*
 			// make replay file path 518a8d static (const char* unused_mapname, SUserPaths*, 1 int)->const char*
+
+			const char* FormatReplayPath(const char* name);
 		}*UserPaths;
 		GDB::CList GDB; // 227
 
@@ -640,6 +647,7 @@ namespace Framework {
 		// fill current dir 54e936(char*, size)
 
 		// ctor 40b968
+		// dtor 40b82e
 		// parse cmd args 4082f3(char*, DataT*) static stdcall
 
 		// WinMain 40780e
@@ -676,6 +684,7 @@ namespace Framework {
 		static void HookModeChange();
 		static void (*OnModeChange)(NextMode mode);
 		static void (*OnSaveLoaded)(luaext::State L);
+		static void (*OnReplayMapFileLoaded)();
 		static void (*MainmenuUpdate)();
 
 		static void HookOverrideWindowInit();
@@ -683,6 +692,7 @@ namespace Framework {
 
 	private:
 		void __thiscall CheckToDoOverride();
+		void __thiscall ReplayStartMapOverride();
 	};
 	static_assert(offsetof(Framework::CMain, CurrentMode) == 3 * 4);
 	static_assert(offsetof(Framework::CMain, GDB) == 227 * 4);

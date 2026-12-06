@@ -100,6 +100,7 @@ add_library(LuaDebugger SHARED
         S5CppLogic/shok/globals/s5_filesystem.cpp
         S5CppLogic/shok/globals/s5_filesystem_maual.asm
         S5CppLogic/shok/globals/s5_framework.cpp
+        S5CppLogic/shok/globals/s5_framework_maual.asm
         S5CppLogic/shok/globals/s5_glue.cpp
         S5CppLogic/shok/globals/s5_idmanager.cpp
         S5CppLogic/shok/globals/s5_mapdisplay.cpp

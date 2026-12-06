@@ -479,6 +479,11 @@ Framework::CampagnInfo* Framework::CMain::CIH::GetCampagnInfo(GS3DTools::CMapDat
     return framew_getcinfo(this, d);
 }
 
+const char* Framework::CMain::SUserPaths::FormatReplayPath(const char* name) {
+	auto* f = reinterpret_cast<const char*(__cdecl*)(const char*, SUserPaths*)>(0x518b16);
+	return f(name, this);
+}
+
 inline void(__thiscall* const framew_savegdb)(Framework::CMain* th) = reinterpret_cast<void(__thiscall* const)(Framework::CMain*)>(0x40AED0);
 void Framework::CMain::SaveGDB()
 {
@@ -492,6 +497,7 @@ ED::CGUICamera* Framework::CMain::GetCamera()
 
 void (*Framework::CMain::OnModeChange)(NextMode mode) = nullptr;
 void (*Framework::CMain::OnSaveLoaded)(luaext::State L) = nullptr;
+void (*Framework::CMain::OnReplayMapFileLoaded)() = nullptr;
 void (*Framework::CMain::MainmenuUpdate)() = nullptr;
 void __thiscall Framework::CMain::CheckToDoOverride()
 {
@@ -540,6 +546,13 @@ void __thiscall Framework::CMain::CheckToDoOverride()
     ToDo = NextMode::NoChange;
 }
 
+void __thiscall Framework::CMain::ReplayStartMapOverride() {
+	if (OnReplayMapFileLoaded != nullptr)
+		OnReplayMapFileLoaded();
+	auto* cmain_startmapsp = reinterpret_cast<void(__thiscall*)(CMain*)>(0x40A916);
+	cmain_startmapsp(this);
+}
+
 
 bool HookModeChange_Hooked = false;
 void Framework::CMain::HookModeChange()
@@ -547,8 +560,15 @@ void Framework::CMain::HookModeChange()
     if (HookModeChange_Hooked)
         return;
     HookModeChange_Hooked = true;
-    CppLogic::Hooks::SaveVirtualProtect vp{ reinterpret_cast<void*>(0x40B3BE), 0x40B3C7 - 0x40B3BE };
+    CppLogic::Hooks::SaveVirtualProtect vp{
+	    0x40B3C7 - 0x40B3BE,
+    	{
+    		reinterpret_cast<void*>(0x40B3BE),
+    		reinterpret_cast<void*>(0x40ac3a),
+    	}
+    };
     CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x40B3BE), CppLogic::Hooks::MemberFuncPointerToVoid(&CMain::CheckToDoOverride, 0), reinterpret_cast<void*>(0x40B3C7));
+	CppLogic::Hooks::RedirectCall(reinterpret_cast<void*>(0x40ac3a), CppLogic::Hooks::MemberFuncPointerToVoid(&CMain::ReplayStartMapOverride, 0));
 }
 
 void (*Framework::CMain::ResizeWindow)(SWindowData* wd) = nullptr;
@@ -568,6 +588,11 @@ void Framework::CMain::HookOverrideWindowInit()
     HookOverrideWindowInit_Hooked = true;
     CppLogic::Hooks::SaveVirtualProtect vp{ reinterpret_cast<void*>(0x40B31A), 0x10 };
     CppLogic::Hooks::RedirectCall(reinterpret_cast<void*>(0x40B31A), &initrw_override);
+}
+
+bool Framework::CMain::DataT::LoadReplayData(const char* replayFile, GS3DTools::CMapData* to, SUserPaths* up) {
+	auto* f = reinterpret_cast<bool(__cdecl*)(DataT*, const char*, GS3DTools::CMapData*, SUserPaths*, int)>(0x518b6e);
+	return f(this, replayFile, to, up, 0);
 }
 
 void Framework::CMain::SWindowData::OverrideSizeWindowed(int x, int y, int w, int h, bool borderless)

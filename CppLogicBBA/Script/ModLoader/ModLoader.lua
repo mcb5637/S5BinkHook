@@ -91,6 +91,8 @@ ModLoader = ModLoader or {}
 ---@field MapGUID string
 ---@field IsSavegame boolean
 ---@field SaveLoading string?
+---@field IsReplay boolean
+---@field ReplayLoading string?
 
 ---@class ModLoader
 ---@field KeepArchive boolean|nil
@@ -737,12 +739,15 @@ function ModLoader.CleanupMods(modlist, script, lib, force)
 	end
 end
 
+---@type MLMapInfo
+ModLoader.MapInfo = ModLoader.MapInfo or {}
+
 --- discovers mods and loads them
 function ModLoader.RequireModList()
 	xpcall(function()
 			   ---@type ModList
 			   ModLoader.ModList = {Mods = {}, Incompatible = {}, Failed = {}, UISettings = ModLoader.LoadUISettings()}
-			   if ModLoader.MapInfo.IsSavegame then
+			   if ModLoader.MapInfo.IsSavegame or ModLoader.MapInfo.IsReplay then
 				   local _, ml = ModLoader.ParseSaveGUID(ModLoader.MapInfo.MapGUID, ModLoader.MapInfo.MapName,
 														 ModLoader.MapInfo.MapType, ModLoader.MapInfo.MapCampagnName
 				   )

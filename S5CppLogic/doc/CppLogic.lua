@@ -1426,6 +1426,14 @@ function CppLogic.API.StartReplay(filename) end
 --- @return boolean
 function CppLogic.API.IsReplayRunning() end
 
+--- gets the map data of a replay
+--- @param filename string including extension
+--- @return string mapName
+--- @return number mapType
+--- @return string cName
+--- @return string mapGUID
+function CppLogic.API.GetReplayMapData(filename) end
+
 --- deals damage to a target.
 --- calls respective hurt entity trigger.
 --- @param target number entity to be damaged

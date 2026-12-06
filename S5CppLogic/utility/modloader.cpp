@@ -109,7 +109,8 @@ void CppLogic::ModLoader::ModLoader::PreMapStart(lua_State* ingame, const char* 
 	luaext::State L{ ingame };
 	auto mappath = std::format("{}\\{}\\ModLoader.lua", externalmap ? "Maps" : path, externalmap ? "ExternalMap" : name);
 	Init(L, mappath.c_str(), "MapStart", [](luaext::State l) {
-		const GS3DTools::CMapData& m = (*Framework::CMain::GlobalObj)->Data.CurrentMap;
+		const auto* main = *Framework::CMain::GlobalObj;
+		const GS3DTools::CMapData& m = main->Data.CurrentMap;
 		l.NewTable();
 		l.Push("MapName");
 		l.Push(m.MapName);
@@ -120,14 +121,30 @@ void CppLogic::ModLoader::ModLoader::PreMapStart(lua_State* ingame, const char* 
 		l.Push("MapCampagnName");
 		l.Push(m.MapCampagnName);
 		l.SetTableRaw(-3);
-		l.Push("MapGUID");
-		l.Push(m.MapGUID);
-		l.SetTableRaw(-3);
 		l.Push("IsSavegame");
 		l.Push(false);
 		l.SetTableRaw(-3);
+		std::string_view guid = m.MapGUID;
+		bool isReplay = false;
+		if (main->ToDo == Framework::CMain::NextMode::LoadReplay) {
+			l.Push("ReplayLoading");
+			l.Push(main->Data.ReplayToLoad);
+			l.SetTableRaw(-3);
+			guid = ModPackList;
+			isReplay = true;
+		}
+		l.Push("IsReplay");
+		l.Push(isReplay);
+		l.SetTableRaw(-3);
+		l.Push("MapGUID");
+		l.Push(guid);
+		l.SetTableRaw(-3);
 	});
+	auto* main = *Framework::CMain::GlobalObj;
+	auto& md = main->Data.CurrentMap;
+	md.MapGUID.append(ModPackList);
 }
+
 void CppLogic::ModLoader::ModLoader::PostMapscriptLoaded()
 {
 	luaext::State L{ *EScr::CScriptTriggerSystem::GameState };
@@ -154,7 +171,8 @@ void CppLogic::ModLoader::ModLoader::PostMapscriptLoaded()
 
 	L.SetTop(t);
 }
-const char* internalmap_getpath(GS3DTools::CMapData* d) {
+
+static const char* internalmap_getpath(GS3DTools::CMapData* d) {
 	Framework::CampagnInfo* ci = (*Framework::CMain::GlobalObj)->CampagnInfoHandler.GetCampagnInfo(d);
 	if (!ci)
 		return "";
@@ -163,6 +181,7 @@ const char* internalmap_getpath(GS3DTools::CMapData* d) {
 		return "";
 	return i->MapFilePath.c_str();
 }
+
 void CppLogic::ModLoader::ModLoader::PreSaveLoad(lua_State* ingame, Framework::GameModeStartMapData* data, bool externalmap)
 {
 	Framework::SavegameSystem* sdata = Framework::SavegameSystem::GlobalObj();
@@ -193,8 +212,12 @@ void CppLogic::ModLoader::ModLoader::PreSaveLoad(lua_State* ingame, Framework::G
 		l.Push("SaveLoading");
 		l.Push(data->Folder);
 		l.SetTableRaw(-3);
+		l.Push("IsReplay");
+		l.Push(true);
+		l.SetTableRaw(-3);
 	});
 }
+
 void CppLogic::ModLoader::ModLoader::AddLib(luaext::State L)
 {
 	L.Push("CppLogic");
@@ -218,6 +241,7 @@ void CppLogic::ModLoader::ModLoader::AddLib(luaext::State L)
 	mng->Get("Selection_Soldier");
 	mng->Get("Selection_Building");
 }
+
 void CppLogic::ModLoader::ModLoader::RemoveLib(luaext::State L)
 {
 	L.Push("CppLogic");
@@ -234,16 +258,29 @@ void CppLogic::ModLoader::ModLoader::RemoveLib(luaext::State L)
 	L.SetTableRaw(-3);
 	L.Pop(1);
 }
+
 void CppLogic::ModLoader::ModLoader::PreSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name)
 {
 	GUIDLength = mapdata->MapGUID.size();
 	mapdata->MapGUID.append(ModPackList);
 }
+
 void CppLogic::ModLoader::ModLoader::PostSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name)
 {
 	mapdata->MapGUID.resize(GUIDLength);
+}
 
-
+void CppLogic::ModLoader::ModLoader::PreLoadReplay() {
+	auto* main = *Framework::CMain::GlobalObj;
+	auto& md = main->Data.CurrentMap;
+	std::string_view guid = md.MapGUID;
+	auto i = guid.find(';');
+	if (i == std::string_view::npos) {
+		ModPackList = "";
+		return;
+	}
+	ModPackList = guid;
+	md.MapGUID = guid.substr(0, i);
 }
 
 template<>
@@ -1606,6 +1643,7 @@ void CppLogic::ModLoader::ModLoader::Initialize()
 	Framework::AGameModeBase::PreLoadSave = &PreSaveLoad;
 	Framework::SavegameSystem::PreGameSavedTo = &PreSave;
 	Framework::SavegameSystem::PostGameSavedTo = &PostSave;
+	Framework::CMain::OnReplayMapFileLoaded = &PreLoadReplay;
 	EGL::CGLEGameLogic::HookOnMapscriptLoaded();
 	EGL::CGLEGameLogic::OnMapscriptLoaded = &PostMapscriptLoaded;
 	auto* m = *BB::CFileSystemMgr::GlobalObj;

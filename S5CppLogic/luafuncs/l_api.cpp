@@ -774,6 +774,24 @@ namespace CppLogic::API {
 			auto* rpl = rpm->Get(0);
 			return rpl->ReplayHandler->PlaybackStore != nullptr;
 		}
+
+		int GetReplayMapData(luaext::State L) {
+			auto n = L.CheckStringView(1);
+			auto* m = *Framework::CMain::GlobalObj;
+			auto file = m->UserPaths->FormatReplayPath(n.data());
+			auto seri = BB::CBinarySerializer::CreateUnique();
+			GS3DTools::CMapData md{};
+			BB::CFileStreamEx fs{};
+			if (!fs.OpenFile(file, BB::IStream::Flags::DefaultRead))
+				throw std::runtime_error{"invalid file"};
+			md.LoadFromStream(&fs, seri.get());
+			fs.Close();
+			L.Push(md.MapName);
+			L.Push(md.MapType);
+			L.Push(md.MapCampagnName);
+			L.Push(md.MapGUID);
+			return 4;
+		}
 	}
 
 	constexpr std::array API{
@@ -818,6 +836,7 @@ namespace CppLogic::API {
 			luaext::FuncReference::GetRef<ListReplays>("ListReplays"),
 			luaext::FuncReference::GetRef<StartReplay>("StartReplay"),
 			luaext::FuncReference::GetRef<IsReplayRunning>("IsReplayRunning"),
+			luaext::FuncReference::GetRef<GetReplayMapData>("GetReplayMapData"),
 #ifdef DEBUG_FUNCS
 			luaext::FuncReference::GetRef<WriteTriggers>("WriteTriggers"),
 			luaext::FuncReference::GetRef<GenerateClassSchemas>("GenerateClassSchemas"),

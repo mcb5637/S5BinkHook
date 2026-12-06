@@ -20,6 +20,7 @@ namespace CppLogic::ModLoader {
 		static void RemoveLib(luaext::State L);
 		static void PreSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name);
 		static void PostSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name);
+		static void PreLoadReplay();
 
 		static constexpr std::string_view ModLoaderLib = "ModLoader";
 

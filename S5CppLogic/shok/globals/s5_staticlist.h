@@ -13,6 +13,8 @@ namespace EGL {
 		CStaticEntry* Prev = nullptr;
 
 		static inline constexpr int vtp = 0x766CDC;
+
+		// ctor 44b1a4
 	};
 	static_assert(offsetof(CStaticEntry, Prev) == 4 * 9);
 
@@ -29,6 +31,8 @@ namespace EGL {
 		static inline CStaticListEx* (__cdecl* const GlobalHeroAbilities)() = reinterpret_cast<CStaticListEx * (__cdecl*)()>(0x498312);
 		// every category is in there multiple times ([26, 29] times). somebody probably put the initialization into a header xD
 		static inline CStaticListEx* (__cdecl* const GlobalEntityCategories)() = reinterpret_cast<CStaticListEx * (__cdecl*)()>(0x449D04);
+		// 449d2b GlobalEntityTypes
+		// 4b8339 GlobalTaskLists
 	};
 
 
@@ -37,6 +41,11 @@ namespace EGL {
 	class CStaticEntityTypeID : public EGL::CStaticEntry {
 	public:
 		static inline constexpr int vtp = 0x766CEC;
+
+		// ctor 44B1FF
+
+		// 854934 obj PB_Foundry1
+		// 85495c obj PB_Foundry2
 	};
 
 	// ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
@@ -49,6 +58,10 @@ namespace EGL {
 	class CStaticTaskListID : public EGL::CStaticEntry {
 	public:
 		static inline constexpr int vtp = 0x76FF54;
+
+		// ctor 4b85cd
+
+		// 87ab7c obj TL_LEAVE_FOUNDRY
 	};
 }
 

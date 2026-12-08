@@ -605,4 +605,19 @@ namespace CppLogic::Mod {
 		void EventAttack(EGL::CEvent1Entity* ev);
 		void EventBuyTurret(EGL::CEventValue_Int* ev);
 	};
+
+	class ExtendedFoundryBehaviorProps : public GGL::CFoundryBehaviorProperties {
+	public:
+		shok::TaskListId LeaveTaskList{};
+
+		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
+
+		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102F);
+		static BB::SerializationData SerializationData[];
+
+		void* operator new(size_t s);
+		void operator delete(void* p);
+
+		ExtendedFoundryBehaviorProps();
+	};
 }

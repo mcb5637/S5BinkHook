@@ -32,6 +32,7 @@ void CppLogic::Mod::RegisterClasses()
 	f->AddClassToFactory<AdvancedMarketBehavior>();
 	f->AddClassToFactory<AdvancedFoundationBehaviorProps>();
 	f->AddClassToFactory<AdvancedFoundationBehavior>();
+	f->AddClassToFactory<ExtendedFoundryBehaviorProps>();
 }
 
 shok::ClassId __stdcall CppLogic::Mod::FormationSpacedBehaviorProps::GetClassIdentifier() const
@@ -1985,4 +1986,28 @@ void CppLogic::Mod::AdvancedFoundationBehavior::EventBuyTurret(EGL::CEventValue_
 
 	Turret[ev->Data].Active = true;
 	CreateMissingTurrets();
+}
+
+shok::ClassId __stdcall CppLogic::Mod::ExtendedFoundryBehaviorProps::GetClassIdentifier() const {
+	return Identifier;
+}
+
+BB::SerializationData CppLogic::Mod::ExtendedFoundryBehaviorProps::SerializationData[] = {
+	BB::SerializationData::AutoBaseClass<ExtendedFoundryBehaviorProps, GGL::CFoundryBehaviorProperties>(),
+	AutoMemberSerialization(ExtendedFoundryBehaviorProps, LeaveTaskList),
+	BB::SerializationData::GuardData(),
+};
+
+void* CppLogic::Mod::ExtendedFoundryBehaviorProps::operator new(size_t s)
+{
+	return shok::New(s);
+}
+
+void CppLogic::Mod::ExtendedFoundryBehaviorProps::operator delete(void* p)
+{
+	shok::Free(p);
+}
+
+CppLogic::Mod::ExtendedFoundryBehaviorProps::ExtendedFoundryBehaviorProps() {
+	GGL::CFoundryBehavior::HookLeaveTL();
 }

@@ -49,6 +49,8 @@ namespace EGL {
 	class CStaticTaskListID : public EGL::CStaticEntry {
 	public:
 		static inline constexpr int vtp = 0x76FF54;
+
+		static inline const CStaticTaskListID* const Global_TL_LEAVE_FOUNDRY = reinterpret_cast<const CStaticTaskListID*>(0x87ab7c);
 	};
 }
 

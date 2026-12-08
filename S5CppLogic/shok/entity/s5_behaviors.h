@@ -1372,8 +1372,11 @@ namespace GGL {
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x8EB5DC97);
 
 		static void HookBuyTrigger();
+		static void HookLeaveTL();
 	private:
 		void EventBuyCannonOverride(EGL::CEventValue_Int* ev);
+		static shok::TaskListId __stdcall SelectLeaveTL(CFoundryBehavior* th);
+		static void NAKED_DECL SelectLeaveTL_ASM();
 	};
 	static_assert(offsetof(CFoundryBehavior, CannonProgress) == 5 * 4);
 

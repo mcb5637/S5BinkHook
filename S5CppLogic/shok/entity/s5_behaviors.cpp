@@ -1,4 +1,6 @@
 #include "s5_behaviors.h"
+
+#include <mod/ModBehavior.h>
 #include <shok/entity/s5_entity.h>
 #include <shok/entitytype/s5_entitytype.h>
 #include <shok/entitytype/s5_behaviorProps.h>
@@ -1788,6 +1790,17 @@ void GGL::CFoundryBehavior::HookBuyTrigger() {
 	CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x50dedb), CppLogic::Hooks::MemberFuncPointerToVoid(&CFoundryBehavior::EventBuyCannonOverride, 0), reinterpret_cast<void*>(0x50dee5));
 }
 
+void GGL::CFoundryBehavior::HookLeaveTL() {
+	static bool Hooked = false;
+	if (Hooked)
+		return;
+	Hooked = true;
+	CppLogic::Hooks::SaveVirtualProtect vp{0x10, {
+		reinterpret_cast<void*>(0x50e979),
+	}};
+	CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x50e979), &SelectLeaveTL_ASM, reinterpret_cast<void*>(0x50e97f));
+}
+
 void GGL::CFoundryBehavior::EventBuyCannonOverride(EGL::CEventValue_Int* ev) {
 	if (CannonType != shok::EntityTypeId::Invalid)
 		return;
@@ -1815,6 +1828,27 @@ void GGL::CFoundryBehavior::EventBuyCannonOverride(EGL::CEventValue_Int* ev) {
 		EGL::CEvent1Entity e{shok::EventIDs::Foundry_BuildCannonCommand, EntityId};
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&e);
 	}
+}
+
+shok::TaskListId __stdcall GGL::CFoundryBehavior::SelectLeaveTL(CFoundryBehavior* th) {
+	auto* pr = BB::IdentifierCast<CppLogic::Mod::ExtendedFoundryBehaviorProps>(th->PropPointer);
+	if (pr != nullptr)
+		return pr->LeaveTaskList;
+	return static_cast<shok::TaskListId>(EGL::CStaticTaskListID::Global_TL_LEAVE_FOUNDRY->Id);
+}
+
+void NAKED_DEF GGL::CFoundryBehavior::SelectLeaveTL_ASM() {
+	__asm {
+		push edi;
+		call GGL::CFoundryBehavior::SelectLeaveTL;
+		push eax;
+
+		// fix entity getting removed from ecx
+		mov ecx, [ebp-0x10]
+
+		push 0x50e97f;
+		ret;
+	};
 }
 
 EGL::CGLEEntity* GGL::CDefendableBuildingBehavior::GetAttackTarget(const shok::Position& pos)

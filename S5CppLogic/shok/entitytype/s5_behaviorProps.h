@@ -576,6 +576,7 @@ namespace GGL {
 		static inline constexpr int vtp = 0x778B80;
 		static inline constexpr int TypeDesc = 0x827F78;
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x852B75D7);
+		static inline const BB::SerializationData* SerializationData = reinterpret_cast<const BB::SerializationData*>(0x87ae10);
 
 		shok::TaskListId GetTaskList(shok::EntityTypeId cannonType);
 	};

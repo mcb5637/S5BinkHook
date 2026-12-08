@@ -198,6 +198,11 @@ std::string BB::CFileSystemMgr::MakeAbsoluteWithArchive(const char* path, std::s
 	return "";
 }
 
+bool BB::IStream::IsEoF() {
+	// 5478a4, but it has an optimized calling convention
+	return GetFilePointer() == GetSize();
+}
+
 bool __stdcall BB::CFileStream::rettrue()
 {
 	return true;

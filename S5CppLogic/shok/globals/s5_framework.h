@@ -1,4 +1,7 @@
 #pragma once
+#include "s5_classfactory.h"
+
+
 #include <shok/s5_forwardDecls.h>
 #include <shok/s5_baseDefs.h>
 #include <shok/sound/s5_sound.h>
@@ -57,6 +60,8 @@ namespace ECore {
 		// 5475b0 load savegame events (tick)
 		// 54732a update
 		// 547629 is playback running (active & !eof)
+
+		static inline auto* const EventSeriData = reinterpret_cast<const BB::SerializationData*(__stdcall*)()>(0x547784);
 	};
 	static_assert(offsetof(CReplayHandler, Serializer) == 7 * 4);
 	static_assert(sizeof(CReplayHandler) == 11 * 4);
@@ -160,7 +165,9 @@ namespace GS3DTools {
 
 		static inline auto* const SerializationData = reinterpret_cast<const BB::SerializationData*(__stdcall*)()>(0x518d11);
 
-		// ctor 518EBB
+		CGUIReplaySystem();
+		~CGUIReplaySystem();
+
 		// set displ size 518BA1
 	};
 	static_assert(offsetof(CGUIReplaySystem, SaveGameName) == 33 * 4);
@@ -359,6 +366,8 @@ namespace Framework {
 		virtual void __stdcall PostEvent(BB::CEvent* ev) override;
 
 		BB::IPostEvent* CEscapeEventHandler;
+		GGL::CGLGameLogic* GameLogic;
+		PADDINGI(2);
 	};
 	// ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
 	class CEscapeEventHandler : public BB::IPostEvent {
@@ -406,7 +415,6 @@ namespace Framework {
 		UnidentifiedGameModeObj u1;
 		PADDINGI(68);
 		CCheckSumCalculator CheckSumCalc;
-		PADDINGI(3);
 		CEscapeEventHandler EscapeHandler;
 		PADDINGI(1);
 		bool IsExternalMap; // 1426
@@ -519,7 +527,7 @@ namespace Framework {
 		};
 		struct SUserPaths;
 
-		Mode CurrentMode; // 1 mainmenu, 2 ingame (sp?)
+		Mode CurrentMode;
 		struct DataT {
 			GS3DTools::CMapData CurrentMap; // 4  some subobject starts here, at least up to language
 			PADDINGI(1);
@@ -551,7 +559,7 @@ namespace Framework {
 			// get savegame 409240() -> char*
 
 			// loads replay for playback
-			bool LoadReplayData(const char* replayFile,GS3DTools::CMapData* to, SUserPaths* up);
+			bool LoadReplayData(const char* replayFile, GS3DTools::CMapData* to, SUserPaths* up);
 		};
 
 		DataT Data;

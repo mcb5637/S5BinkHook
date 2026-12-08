@@ -72,7 +72,7 @@ namespace BB {
 			}
 		}
 
-		// 5478a4 is eof (this esi) -> bool
+		bool IsEoF();
 	};
 
 	class CFileStream : public IStream { // used to read files directly

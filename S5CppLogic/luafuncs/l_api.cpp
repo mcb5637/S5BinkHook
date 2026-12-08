@@ -792,6 +792,41 @@ namespace CppLogic::API {
 			L.Push(md.MapGUID);
 			return 4;
 		}
+
+#if DEBUG_FUNCS
+		void DebugDumpReplay(std::string_view n) {
+			auto* m = *Framework::CMain::GlobalObj;
+			auto file = m->UserPaths->FormatReplayPath(n.data());
+			std::filesystem::path path{file};
+			auto binary = BB::CBinarySerializer::CreateUnique();
+			auto xml = BB::CXmlSerializer::CreateUnique();
+			BB::CFileStreamEx fs{};
+			if (!fs.OpenFile(file, BB::IStream::Flags::DefaultRead))
+				throw std::runtime_error{"invalid file"};
+			{
+				GS3DTools::CMapData rsys{};
+				rsys.LoadFromStream(&fs, binary.get());
+				BB::CFileStreamEx out{};
+				out.OpenFile(path.replace_extension(".dataxml").generic_string().c_str(), BB::IStream::Flags::DefaultWrite);
+				xml->SerializeByData(&out, &rsys, GS3DTools::CMapData::SerializationData);
+			}
+			{
+				std::vector<std::unique_ptr<BB::CEvent>> ev{};
+				const auto* sd = ECore::CReplayHandler::EventSeriData();
+				while (!fs.IsEoF()) {
+					BB::CEvent* e = nullptr;
+					binary->DeserializeByData(&fs, &e, sd);
+					ev.emplace_back(e);
+				}
+				BB::CFileStreamEx out{};
+				out.OpenFile(path.replace_extension(".eventsxml").generic_string().c_str(), BB::IStream::Flags::DefaultWrite);
+				for (auto& e : ev) {
+					BB::CEvent* e2 = e.get();
+					xml->SerializeByData(&out, &e2, sd);
+				}
+			}
+		}
+#endif
 	}
 
 	constexpr std::array API{
@@ -838,6 +873,7 @@ namespace CppLogic::API {
 			luaext::FuncReference::GetRef<IsReplayRunning>("IsReplayRunning"),
 			luaext::FuncReference::GetRef<GetReplayMapData>("GetReplayMapData"),
 #ifdef DEBUG_FUNCS
+			luaext::FuncReference::GetRef<DebugDumpReplay>("DebugDumpReplay"),
 			luaext::FuncReference::GetRef<WriteTriggers>("WriteTriggers"),
 			luaext::FuncReference::GetRef<GenerateClassSchemas>("GenerateClassSchemas"),
 			luaext::FuncReference::GetRef<DumpUnknownFieldSerializers>("DumpUnknownFieldSerializers"),

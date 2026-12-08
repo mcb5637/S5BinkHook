@@ -106,6 +106,12 @@ ModLoader = ModLoader or {}
 ---@field LanguageOrder string[]|nil
 ---@field MapInfo MLMapInfo
 
+if false then
+	---@type MLMapInfo
+	---@diagnostic disable-next-line: missing-fields
+	ModLoader.MapInfo = {}
+end
+
 --- applying everything in Manifest
 function ModLoader.ApplyManifest()
 	ModLoader.FillMissingManifestEntries(ModLoader.Manifest)
@@ -739,9 +745,6 @@ function ModLoader.CleanupMods(modlist, script, lib, force)
 	end
 end
 
----@type MLMapInfo
-ModLoader.MapInfo = ModLoader.MapInfo or {}
-
 --- discovers mods and loads them
 function ModLoader.RequireModList()
 	xpcall(function()
@@ -766,7 +769,7 @@ function ModLoader.RequireModList()
 				   ModLoader.ModList.Incompatible = i
 			   end
 			   ModLoader.DiscoverRequired(ModLoader.RequiredMods, ModLoader.ModList)
-			   if not ModLoader.MapInfo.IsSavegame then
+			   if not ModLoader.MapInfo.IsSavegame and not ModLoader.MapInfo.IsReplay then
 				   ModLoader.DiscoverUserRequested(ModLoader.ModList)
 				   local log = ModLoader.ModList.UserRequestedLog
 				   if LuaDebugger.Log and log and log ~= "" and log ~= " " then

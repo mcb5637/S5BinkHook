@@ -152,4 +152,5 @@ list of used identifiers
 0x102C CppLogic::Events::EntityAndTechEvent
 0x102D CppLogic::Events::TechProgressEvent
 0x102E CppLogic::Events::ConstructionProgressEvent
+0x102F CppLogic::Mod::ExtendedFoundryBehaviorProps
 0xEEFFFFFF InvalidIdentifier (not actually an identifier, used to check for nonexistent identifiers at compiletime)

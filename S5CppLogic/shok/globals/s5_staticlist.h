@@ -61,7 +61,7 @@ namespace EGL {
 
 		// ctor 4b85cd
 
-		// 87ab7c obj TL_LEAVE_FOUNDRY
+		static inline const CStaticTaskListID* const Global_TL_LEAVE_FOUNDRY = reinterpret_cast<const CStaticTaskListID*>(0x87ab7c);
 	};
 }
 

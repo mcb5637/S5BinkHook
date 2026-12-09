@@ -4232,6 +4232,13 @@ function CppLogic.ModLoader.GetEffectTypeMem(tid) end
 --- @return CppStructAccess
 function CppLogic.ModLoader.GetFeedbackEventMem(tid) end
 
+--- accesses a damageclass memory
+--- warning: has no semantic checks, it is easy to crash your game by modifying memory!
+--- gets reloaded by shok automatically
+--- @param tid number
+--- @return CppStructAccess
+function CppLogic.ModLoader.GetDamageClassMem(tid) end
+
 --- adds additional players. players [1,n] will be initialized on game start.
 --- @param n number
 function CppLogic.ModLoader.SetMaxPlayers(n) end

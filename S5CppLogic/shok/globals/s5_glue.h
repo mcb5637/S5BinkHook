@@ -127,6 +127,7 @@ namespace GGlue {
 
 		void AddDamageClass(shok::DamageClassId id, GGL::CDamageClassProps* c);
 		void ResetDamageClasses();
+		GGL::CDamageClassProps*& GetRef(shok::DamageClassId id);
 
 		// ctor 5bbbe4
 	};

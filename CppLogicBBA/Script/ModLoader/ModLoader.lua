@@ -18,7 +18,7 @@ ModLoader = ModLoader or {}
 
 ---@class ManifestMergeOperation
 ---@field MergeFunc fun(obj:CppStructAccess, type:number|string)
----@field AppliesTo (number|string)[]
+---@field AppliesTo (number|string)[]|"all"
 ---@field DoNotRemoveOnOverride boolean?
 
 ---@class Manifest
@@ -52,6 +52,7 @@ ModLoader = ModLoader or {}
 ---@field EffectTypeMerges ManifestMergeOperation[]|nil
 ---@field FeedbackEventSoundDataMerges ManifestMergeOperation[]|nil
 ---@field ConfigFileMerges ManifestMergeOperation[]|nil
+---@field DamageClassMerges ManifestMergeOperation[]|nil
 ---@field Players table<string,number>|nil
 
 ---@class CManifestEntry
@@ -127,37 +128,205 @@ function ModLoader.ManifestTypes()
 	---@type CManifestEntry[]
 	local r = {
 		---@diagnostic disable-next-line: undefined-global
-		{Key = "ArmorClasses",           Preload = CppLogic.ModLoader.PreLoadArmorClass,     Table = ArmorClasses,                       Load = nil},
-		{Key = "EntityCategories",       Preload = CppLogic.ModLoader.PreLoadEntityCategory, Table = EntityCategories,                   Load = nil},
-		{Key = "DamageClasses",          Preload = nil,                                      Table = DamageClasses,                      Load = CppLogic.ModLoader.AddDamageClass,              Type = "kv"},
-		{Key = "DirectXEffects",         Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.LoadDirectXEffect},
-		{Key = "TerrainTextures",        Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddTerrainTexture},
-		{Key = "TerrainTextures_Add",    Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "TerrainTextures"},
-		{Key = "TerrainTextures_Reload", Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "TerrainTextures"},
+		{
+			Key = "ArmorClasses",
+			Preload = CppLogic.ModLoader.PreLoadArmorClass,
+			Table = ArmorClasses,
+			Load = nil,
+		},
+		{
+			Key = "EntityCategories",
+			Preload = CppLogic.ModLoader.PreLoadEntityCategory,
+			Table = EntityCategories,
+			Load = nil,
+		},
+		{
+			Key = "DamageClasses",
+			Preload = nil,
+			Table = DamageClasses,
+			Load = CppLogic.ModLoader.AddDamageClass,
+			Type = "kv",
+			ObjectMerge = "DamageClassMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetDamageClassMem,
+		},
+		{
+			Key = "DirectXEffects",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.LoadDirectXEffect,
+		},
+		{
+			Key = "TerrainTextures",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddTerrainTexture,
+		},
+		{
+			Key = "TerrainTextures_Add",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "TerrainTextures",
+		},
+		{
+			Key = "TerrainTextures_Reload",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "TerrainTextures",
+		},
 		---@diagnostic disable-next-line: undefined-global
-		{Key = "WaterTypes",             Preload = nil,                                      Table = WaterTypes,                         Load = CppLogic.ModLoader.AddWaterType},
+		{
+			Key = "WaterTypes",
+			Preload = nil,
+			Table = WaterTypes,
+			Load = CppLogic.ModLoader.AddWaterType,
+		},
 		---@diagnostic disable-next-line: undefined-global
-		{Key = "TerrainTypes",           Preload = nil,                                      Table = TerrainTypes,                       Load = CppLogic.ModLoader.AddTerrainType},
-		{Key = "SelectionTextures",      Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddSelectionTexture},
-		{Key = "SelectionTextures_Add",  Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "SelectionTextures"},
-		{Key = "SelectionTextures_Reload", Preload = nil,                                    Table = nil,                                Load = nil,                                            Deprecated = "SelectionTextures"},
-		{Key = "Animations",             Preload = nil,                                      Table = Animations,                         Load = CppLogic.ModLoader.AddAnimation},
-		{Key = "AnimSets",               Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddAnimSet},
-		{Key = "Models",                 Preload = nil,                                      Table = Models,                             Load = CppLogic.ModLoader.AddModel},
-		{Key = "EffectTypes",            Preload = CppLogic.ModLoader.PreLoadEffectType,     Table = GGL_Effects,                        Load = CppLogic.ModLoader.AddEffectType,               ObjectMerge = "EffectTypeMerges", ObjectMergeFunc = CppLogic.ModLoader.GetEffectTypeMem},
-		{Key = "TaskLists",              Preload = CppLogic.ModLoader.PreLoadTaskList,       Table = TaskLists,                          Load = CppLogic.ModLoader.AddTaskList,                 ObjectMerge = "TaskListMerges", ObjectMergeFunc = CppLogic.ModLoader.GetTaskListMem},
-		{Key = "EntityTypes",            Preload = CppLogic.ModLoader.PreLoadEntityType,     Table = Entities,                           Load = CppLogic.ModLoader.AddEntityType,               ObjectMerge = "EntityTypeMerges", ObjectMergeFunc = CppLogic.ModLoader.GetEntityTypeMem, ObjectPostMerge = CppLogic.ModLoader.EntityTypeRefreshPostModify},
-		{Key = "Technologies",           Preload = CppLogic.ModLoader.PreLoadTechnology,     Table = Technologies,                       Load = CppLogic.ModLoader.AddTechnology,               ObjectMerge = "TechnologyMerges", ObjectMergeFunc = CppLogic.ModLoader.GetTechnologyMem},
-		{Key = "GUITextures",            Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddGUITexture},
-		{Key = "GUITextures_Add",        Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "GUITextures"},
-		{Key = "GUITextures_Reload",     Preload = nil,                                      Table = nil,                                Load = nil,                                            Deprecated = "GUITextures"},
-		{Key = "SettlerUpgradeCategory", Preload = CppLogic.ModLoader.PreLoadUpgradeCategory, Table = UpgradeCategories,                 Load = CppLogic.ModLoader.AddSettlerUpgradeCategory,   Type = "kv"},
-		{Key = "BuildingUpgradeCategory", Preload = CppLogic.ModLoader.PreLoadUpgradeCategory, Table = UpgradeCategories,                Load = CppLogic.ModLoader.AddBuildingUpgradeCategory,  Type = "kv"},
-		{Key = "ExperienceClasses",      Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddExperienceClass,          Type = "kv"},
-		{Key = "SoundGroups",            Preload = nil,                                      Table = Sounds,                             Load = CppLogic.ModLoader.AddSounds,                   Type = "sound"},
-		{Key = "StringTableTexts",       Preload = nil,                                      Table = nil,                                Load = ModLoader.LoadSTTOverride,                      Type = "kv"},
-		{Key = "Fonts",                  Preload = nil,                                      Table = nil,                                Load = CppLogic.ModLoader.AddFont},
-		{Key = "FeedbackEventSoundData", Load = CppLogic.ModLoader.LoadFeedbackEventSoundData, ObjectMerge = "FeedbackEventSoundDataMerges", ObjectMergeFunc = CppLogic.ModLoader.GetFeedbackEventMem},
+		{
+			Key = "TerrainTypes",
+			Preload = nil,
+			Table = TerrainTypes,
+			Load = CppLogic.ModLoader.AddTerrainType,
+		},
+		{
+			Key = "SelectionTextures",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddSelectionTexture,
+		},
+		{
+			Key = "SelectionTextures_Add",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "SelectionTextures",
+		},
+		{
+			Key = "SelectionTextures_Reload",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "SelectionTextures",
+		},
+		{
+			Key = "Animations",
+			Preload = nil,
+			Table = Animations,
+			Load = CppLogic.ModLoader.AddAnimation,
+		},
+		{
+			Key = "AnimSets",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddAnimSet,
+		},
+		{
+			Key = "Models",
+			Preload = nil,
+			Table = Models,
+			Load = CppLogic.ModLoader.AddModel,
+		},
+		{
+			Key = "EffectTypes",
+			Preload = CppLogic.ModLoader.PreLoadEffectType,
+			Table = GGL_Effects,
+			Load = CppLogic.ModLoader.AddEffectType,
+			ObjectMerge = "EffectTypeMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetEffectTypeMem,
+		},
+		{
+			Key = "TaskLists",
+			Preload = CppLogic.ModLoader.PreLoadTaskList,
+			Table = TaskLists,
+			Load = CppLogic.ModLoader.AddTaskList,
+			ObjectMerge = "TaskListMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetTaskListMem,
+		},
+		{
+			Key = "EntityTypes",
+			Preload = CppLogic.ModLoader.PreLoadEntityType,
+			Table = Entities,
+			Load = CppLogic.ModLoader.AddEntityType,
+			ObjectMerge = "EntityTypeMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetEntityTypeMem,
+			ObjectPostMerge = CppLogic.ModLoader.EntityTypeRefreshPostModify,
+		},
+		{
+			Key = "Technologies",
+			Preload = CppLogic.ModLoader.PreLoadTechnology,
+			Table = Technologies,
+			Load = CppLogic.ModLoader.AddTechnology,
+			ObjectMerge = "TechnologyMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetTechnologyMem,
+		},
+		{
+			Key = "GUITextures",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddGUITexture,
+		},
+		{
+			Key = "GUITextures_Add",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "GUITextures",
+		},
+		{
+			Key = "GUITextures_Reload",
+			Preload = nil,
+			Table = nil,
+			Load = nil,
+			Deprecated = "GUITextures",
+		},
+		{
+			Key = "SettlerUpgradeCategory",
+			Preload = CppLogic.ModLoader.PreLoadUpgradeCategory,
+			Table = UpgradeCategories,
+			Load = CppLogic.ModLoader.AddSettlerUpgradeCategory,
+			Type = "kv",
+		},
+		{
+			Key = "BuildingUpgradeCategory",
+			Preload = CppLogic.ModLoader.PreLoadUpgradeCategory,
+			Table = UpgradeCategories,
+			Load = CppLogic.ModLoader.AddBuildingUpgradeCategory,
+			Type = "kv",
+		},
+		{
+			Key = "ExperienceClasses",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddExperienceClass,
+			Type = "kv",
+		},
+		{
+			Key = "SoundGroups",
+			Preload = nil,
+			Table = Sounds,
+			Load = CppLogic.ModLoader.AddSounds,
+			Type = "sound",
+		},
+		{
+			Key = "StringTableTexts",
+			Preload = nil,
+			Table = nil,
+			Load = ModLoader.LoadSTTOverride,
+			Type = "kv",
+		},
+		{
+			Key = "Fonts",
+			Preload = nil,
+			Table = nil,
+			Load = CppLogic.ModLoader.AddFont,
+		},
+		{
+			Key = "FeedbackEventSoundData",
+			Load = CppLogic.ModLoader.LoadFeedbackEventSoundData,
+			ObjectMerge = "FeedbackEventSoundDataMerges",
+			ObjectMergeFunc = CppLogic.ModLoader.GetFeedbackEventMem,
+		},
 		{
 			Key = "ConfigFileMerges_",
 			ObjectMerge = "ConfigFileMerges",
@@ -171,9 +340,12 @@ function ModLoader.ManifestTypes()
 					assert(false, "unknown config merge type "..tostring(t))
 					---@diagnostic disable-next-line: missing-return
 				end
-			end
+			end,
 		},
-		{Key = "Players", Type = "player"},
+		{
+			Key = "Players",
+			Type = "player",
+		},
 	}
 	return r
 end
@@ -223,18 +395,22 @@ ModLoader.ManifestType = {
 				local merges = into[t.ObjectMerge]
 				for _, id in pairs(from[t.Key]) do
 					for _, merge in ipairs(merges) do
-						if not merge.DoNotRemoveOnOverride then
-							for i = table.getn(merge.AppliesTo), 1, -1 do
+						if not merge.DoNotRemoveOnOverride and merge.AppliesTo ~= "all" then
+							local to = merge.AppliesTo
+							---@cast to (string|number)[]
+							for i = table.getn(to), 1, -1 do
 								local id2 = merge.AppliesTo[i]
 								if id2 == id then
-									table.remove(merge.AppliesTo, i)
+									table.remove(to, i)
 								end
 							end
 						end
 					end
 				end
 				for i = table.getn(merges), 1, -1 do
-					if table.getn(merges[i].AppliesTo) == 0 then
+					local to = merges[i].AppliesTo
+					---@cast to (string|number)[]
+					if to ~= "all" and table.getn(to) == 0 then
 						table.remove(merges, i)
 					end
 				end
@@ -266,8 +442,12 @@ ModLoader.ManifestType = {
 				---@type ManifestMergeOperation[]
 				local merges = manifest[t.ObjectMerge]
 				for _, merge in ipairs(merges) do
-					for i, m in ipairs(merge.AppliesTo) do
-						merge.AppliesTo[i] = deref(m)
+					if merge.AppliesTo ~= "all" then
+						local to = merge.AppliesTo
+						---@cast to (string|number)[]
+						for i, m in ipairs(to) do
+							to[i] = deref(m)
+						end
 					end
 				end
 			end
@@ -282,7 +462,12 @@ ModLoader.ManifestType = {
 				return
 			end
 			for _, merge in ipairs(merges) do
-				for _, id in ipairs(merge.AppliesTo) do
+				local to = merge.AppliesTo
+				if to == "all" then
+					to = t.Table
+				end
+				---@cast to (string|number)[]
+				for _, id in ipairs(to) do
 					xpcall(function()
 							   merge.MergeFunc(t.ObjectMergeFunc(id), id)
 						   end, LuaDebugger.Log)
@@ -323,6 +508,36 @@ ModLoader.ManifestType = {
 			for u, v in pairs(from[t.Key]) do
 				at[u] = v
 			end
+			if t.ObjectMerge then
+				---@type ManifestMergeOperation[]
+				local merges = into[t.ObjectMerge]
+				for id, _ in pairs(from[t.Key]) do
+					for _, merge in ipairs(merges) do
+						if not merge.DoNotRemoveOnOverride and merge.AppliesTo ~= "all" then
+							local to = merge.AppliesTo
+							---@cast to (string|number)[]
+							for i = table.getn(to), 1, -1 do
+								local id2 = merge.AppliesTo[i]
+								if id2 == id then
+									table.remove(to, i)
+								end
+							end
+						end
+					end
+				end
+				for i = table.getn(merges), 1, -1 do
+					local to = merges[i].AppliesTo
+					---@cast to (string|number)[]
+					if to ~= "all" and table.getn(to) == 0 then
+						table.remove(merges, i)
+					end
+				end
+				---@type ManifestMergeOperation[]
+				local merges_from = from[t.ObjectMerge]
+				for _, m in ipairs(merges_from) do
+					table.insert(merges, m)
+				end
+			end
 		end,
 		Fix = function(t, manifest)
 			local data = t.Table
@@ -348,6 +563,47 @@ ModLoader.ManifestType = {
 			for k, kn in pairs(change) do
 				entries[kn] = entries[k]
 				entries[k] = nil
+			end
+			if t.ObjectMerge then
+				---@type ManifestMergeOperation[]
+				local merges = manifest[t.ObjectMerge]
+				for _, merge in ipairs(merges) do
+					if merge.AppliesTo ~= "all" then
+						local to = merge.AppliesTo
+						---@cast to (string|number)[]
+						for i, m in ipairs(to) do
+							to[i] = deref(m)
+						end
+					end
+				end
+			end
+		end,
+		PerformObjectMerge = function(t, manifest)
+			if not t.ObjectMerge or not t.ObjectMergeFunc then
+				return
+			end
+			---@type ManifestMergeOperation[]
+			local merges = manifest[t.ObjectMerge]
+			if not merges then
+				return
+			end
+			for _, merge in ipairs(merges) do
+				local to = merge.AppliesTo
+				if to == "all" then
+					to = {}
+					for k, _ in pairs(t.Table) do
+						table.insert(to, k)
+					end
+				end
+				---@cast to (string|number)[]
+				for _, id in ipairs(to) do
+					xpcall(function()
+							   merge.MergeFunc(t.ObjectMergeFunc(id), id)
+						   end, LuaDebugger.Log)
+					if t.ObjectPostMerge then
+						t.ObjectPostMerge(id)
+					end
+				end
 			end
 		end,
 	},
@@ -426,7 +682,10 @@ ModLoader.ManifestType = {
 				return
 			end
 			for _, merge in ipairs(merges) do
-				for _, id in ipairs(merge.AppliesTo) do
+				local to = merge.AppliesTo
+				assert(to ~= "all")
+				---@cast to (string|number)[]
+				for _, id in ipairs(to) do
 					xpcall(function()
 							   merge.MergeFunc(t.ObjectMergeFunc(id), id)
 						   end, LuaDebugger.Log)
@@ -1101,6 +1360,49 @@ function ModLoader.FixExtraPlayers()
 		Score.Player[i]["settlers"] = 0
 		Score.Player[i]["battle"] = 0
 	end
+end
+
+---@param obj CppStructAccess
+---@return CppBBObjectAccess
+function ModLoader.AutoUpgradeDamageClass(obj)
+	local c = obj:AsObjectAccess()
+	if c:ObjectType() == "GGL::CDamageClassProps" then
+		---@type table<string, number>
+		local back = {}
+		for f in c:Fields() do
+			back[f:Name()] = f:AsFieldAccess():Get()
+		end
+		c:New("CppLogic::Mod::Config::DamageClassExt")
+		for n, v in pairs(back) do
+			c[n]:AsFieldAccess():Set(v)
+		end
+	end
+	return c
+end
+
+---@param ac number|string
+---@param getFactor table<string, number>|fun(dc:string):number
+---@return ManifestMergeOperation
+function ModLoader.MakeAddArmorClassMerge(ac, getFactor)
+	---@type ManifestMergeOperation
+	local t = {
+		AppliesTo = "all",
+		MergeFunc = function(obj, ty)
+			obj = ModLoader.AutoUpgradeDamageClass(obj)
+			local fact = 1
+			---@cast ty string
+			if type(getFactor) == "function" then
+				fact = getFactor(ty)
+			else
+				fact = getFactor[ty] or 1
+			end
+			obj.ExtraArmorClass:AsListAccess():Insert(function(toinsert)
+				toinsert:AsStructAccess().ArmorClass:AsFieldAccess():Set(ac)
+				toinsert:AsStructAccess().Factor:AsFieldAccess():Set(fact)
+			end)
+		end
+	}
+	return t
 end
 
 Trigger.RequestTriggerBackup = Trigger.RequestTrigger

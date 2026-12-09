@@ -404,6 +404,7 @@ namespace CppLogic::ModLoader {
 		static int GetTechnologyMem(luaext::State l);
 		static int GetEffectTypeMem(luaext::State l);
 		static int GetFeedbackEventMem(luaext::State l);
+		static int GetDamageClassMem(luaext::State l);
 		static int SetMaxPlayers(luaext::State L);
 		static int GetMaxPlayers(luaext::State L);
 		static void EntityTypeRefreshPostModify(shok::EntityTypeId id);
@@ -430,6 +431,7 @@ namespace CppLogic::ModLoader {
 				luaext::FuncReference::GetRef<GetTechnologyMem>("GetTechnologyMem"),
 				luaext::FuncReference::GetRef<GetEffectTypeMem>("GetEffectTypeMem"),
 				luaext::FuncReference::GetRef<GetFeedbackEventMem>("GetFeedbackEventMem"),
+				luaext::FuncReference::GetRef<GetDamageClassMem>("GetDamageClassMem"),
 				luaext::FuncReference::GetRef<SetMaxPlayers>("SetMaxPlayers"),
 				luaext::FuncReference::GetRef<GetMaxPlayers>("GetMaxPlayers"),
 				luaext::FuncReference::GetRef<EntityTypeRefreshPostModify>("EntityTypeRefreshPostModify"),

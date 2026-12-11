@@ -1372,7 +1372,7 @@ function ModLoader.AutoUpgradeDamageClass(obj)
 		for f in c:Fields() do
 			back[f:Name()] = f:AsFieldAccess():Get()
 		end
-		c:New("CppLogic::Mod::Config::DamageClassExt")
+		c:New("CppLogic::Mod::Config::DamageClassExt", false)
 		for n, v in pairs(back) do
 			c[n]:AsFieldAccess():Set(v)
 		end

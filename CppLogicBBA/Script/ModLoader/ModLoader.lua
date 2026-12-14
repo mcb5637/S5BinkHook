@@ -1056,8 +1056,8 @@ function ModLoader.SerializeModList(ml, noVers, select, defaultSetting, writeUI)
 			for _, se in ipairs(m.Settings) do
 				if not se.UI or writeUI then
 					local to = se.Set
-					if not s and defaultSetting then
-						s = se.Options[1]
+					if not to and defaultSetting then
+						to = se.Options[1]
 					end
 					if to and se.Key ~= "" then
 						s = s.."?"..se.Key.."="..to

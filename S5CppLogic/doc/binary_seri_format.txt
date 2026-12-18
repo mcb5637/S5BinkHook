@@ -1,0 +1,57 @@
+header (classid = 0):
+    fixed FFFF
+    initial value of SomeCounter size2
+    classid
+    datachunk list:
+        chunk:
+            name (0-terminated string)
+            type (byte)
+            position
+            size
+            has listoptions
+            has subelement data
+            idmanager reference (size2)
+            if has subelement: recursive write chunklist
+        terminator FFFF
+    idmanager list
+        mng:
+            fixed FFFE
+            idmanager reference (size2)
+            elements:
+                name (0-terminated string)
+                id
+            terminator FFFF
+data:
+    datachunk reference (size2)
+    BBObject reference (size4)
+struct:
+    elements in order:
+        if has listoptions:
+            number of elements -1
+            foreach elements, write else branch
+        else
+            if type == direct:
+                binary element
+            if type == embedded:
+                recursive: struct
+            if type == object pointer:
+                if param2 == 2:
+                    if nullptr:
+                        fixed FEFE
+                    else:
+                        header (classid of obj)
+                        headerid (size2)
+                        data
+                        fixed FFFD
+                else
+                    BBObject reference (size4)
+for all deferred objects (skipping first?:
+    header (classid of obj)
+    headerid (size2)
+    if param2 == 0:
+        adress of obj?
+    elseif param2 == 1:
+        BBObject reference (size4)
+    write struct
+fixed FFFD
+

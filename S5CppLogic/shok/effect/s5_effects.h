@@ -100,11 +100,11 @@ namespace EGL {
 		float HeightPolyLinear; // "b" in seridata
 		float HeightPolyConst; // "c" in seridata
 		shok::Position StartPosition; // in effect, 34
-		shok::Position TargetPosition; // in effect, 36
+		shok::Position TargetPosition; // in effect, 36, not in seridata
 		shok::Position Position; // in effect, 38
-		shok::Position LastPosition; // in effect, 40
-		float FlightDirection; // rad, "x" in seridata
-		float Speed; // in effect 43
+		shok::Position LastPosition; // in effect, 40, not in seridata
+		float FlightDirection; // rad, "Orientation" in seridata
+		float Speed; // in effect 43, not in seridata ("Speed" refers to FlightDirection again xD)
 
 		// dtor empty
 		virtual void __stdcall FillSlot(SSlotArgsFlyingEffect* data) override;

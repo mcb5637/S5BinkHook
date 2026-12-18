@@ -55,12 +55,16 @@ namespace EGL {
 		}
 
 		static inline EGL::CGLEEffectManager** const GlobalObj = reinterpret_cast<EGL::CGLEEffectManager**>(0x898144);
+
+		// 5820a4 CallOnTick
+
+		static inline auto* const SerializationData = reinterpret_cast<BB::SerializationData const *(__stdcall*)()>(0x05723af);
 	};
 
 	class CGLEEntityManager : public EGL::TGLEItemManager<EGL::CGLEEntity, 65535> {
 	public:
 		shok::Map<shok::String, shok::EntityId> ScriptName;
-		static inline BB::SerializationData* (__cdecl* const SerializationData)() = reinterpret_cast<BB::SerializationData * (__cdecl*)()>(0x574083);
+		static inline auto* const SerializationData = reinterpret_cast<BB::SerializationData * (__cdecl*)()>(0x574083);
 
 		static inline constexpr int vtp = 0x783B70;
 

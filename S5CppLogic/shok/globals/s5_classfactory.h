@@ -77,6 +77,37 @@ namespace BB {
 		static void __stdcall WriteType(BB::IStream* f, const char* cn);
 		static void NAKED_DECL WriteTypeASM();
 	};
+
+	template<class T, class Id>
+	// ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
+	class ITBBSerializeMgr {
+	public:
+		virtual T* __stdcall GetFirstNonWritten() = 0;
+		virtual Id __stdcall GetIdOf(T* elm) = 0;
+		virtual void Clear() = 0;
+	};
+
+	// no actual mapping, just reinterpret_casts the pointer to id
+	// ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
+	class CBBSerializeHardwareMgr : public BB::ITBBSerializeMgr<BB::IObject, unsigned int> {
+	public:
+		shok::List<BB::IObject*> Objects;
+
+		static inline constexpr int vtp = 0x77f534;
+
+		// ctor 549b60
+	};
+	static_assert(sizeof(CBBSerializeHardwareMgr) == 0x10);
+
+	template<class T, class Id>
+	// ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
+	class TBBVirtualSerializeMgr : public ITBBSerializeMgr<T, Id> { // size 0x3c
+	public:
+
+		// vtp <BB::IIDManager,unsigned short> 77F61C
+		// vtp <BB::IObject,unsigned int> 77F62C
+	};
+
 	class IBinarySerializer {
 	public:
 		virtual ~IBinarySerializer() = default;
@@ -90,6 +121,64 @@ namespace BB {
 	};
 	class CBinarySerializer : public IBinarySerializer {
 	public:
+		class CDataChunk { // NOLINT(*-pro-type-member-init)
+		public:
+			virtual ~CDataChunk() = default;
+
+			const char* SerializationName;
+			byte Type;
+			size_t Position;
+			size_t Size;
+			bool HasListOptions;
+			bool HasSubElementData;
+			int16_t IdManagerReference;
+			PADDING(1); // bool
+			BB::SerializationData* SeriDataElement;
+			shok::List<CDataChunk*>* SubElementDataChunks;
+
+			// ctor 5492ad
+		};
+		class CDataChunkEx : public CDataChunk { // NOLINT(*-pro-type-member-init)
+		public:
+			const char* SeriNameOwned;
+		};
+
+		struct DataChunkLists {
+			int Current;
+			shok::List<CDataChunk*>* Lists[65535];
+
+			// ctor 549571
+			// get 549a5a
+		};
+
+	private:
+		virtual void __stdcall WriteHeader(BB::IStream*, const BB::SerializationData*, int) = 0;
+		virtual void __stdcall ReadDataChunks(BB::IStream*, const BB::SerializationData*, shok::List<CDataChunk*>*) = 0;
+		virtual void __stdcall ReadIdManager(BB::IStream*) = 0;
+		virtual void __stdcall ReadStruct(BB::IStream*, void*, uint16_t, const BB::SerializationData*) = 0;
+		virtual void __stdcall ReadDataEntry(BB::IStream*, void*, const BB::SerializationData*, int*, int*) = 0; // int* unknown
+		virtual void __stdcall ReadList(BB::IStream*, void*, const BB::SerializationData*, int*, int*) = 0; // int* unknown
+		virtual void __stdcall FillDataChunks(const BB::SerializationData*, shok::List<CDataChunk*>*, int) = 0;
+		virtual void __stdcall WriteDataChunks(BB::IStream*, shok::List<CDataChunk*>*) = 0;
+		virtual void __stdcall WriteIdManagers(BB::IStream*) = 0;
+		virtual void __stdcall WriteDataEntry(BB::IStream*, void*, CDataChunk*) = 0;
+		virtual void __stdcall WriteList(BB::IStream*, void*, CDataChunk*) = 0;
+		virtual void uk1() = 0;
+		virtual void __stdcall WriteStruct(BB::IStream*, void*, shok::List<CDataChunk*>*) = 0;
+		virtual void __stdcall StartObject(BB::IStream*, void*) = 0;
+		virtual void __stdcall WriteDeferredObjectRef(BB::IStream*, void*) = 0;
+		virtual void uk2() = 0;
+		virtual void __stdcall Cleanup() = 0;
+		virtual void __stdcall WriteBBObjectReference(BB::IStream*, void*) = 0;
+		virtual void __stdcall WriteBBObjectReference2(BB::IStream*, void*) = 0;
+		virtual void __stdcall WritePrimitiveInt(BB::IStream*, int*) = 0;
+		virtual void uk3() = 0;
+		virtual void uk4() = 0;
+		virtual void __stdcall ReadErrorSkip(BB::IStream*, int) = 0;
+
+	public:
+
+		// 5485f9 SearchSeriDataByName static stdcall(seridata, name) -> seridata
 
 		static inline constexpr int vtp = 0x77F5A4;
 
@@ -493,6 +582,8 @@ namespace BB {
 
 
 		static inline BB::CClassFactory** const GlobalObj = reinterpret_cast<BB::CClassFactory**>(0x88F044);
+
+		// 54dd4c new
 	};
 	static_assert(sizeof(CClassFactory) == 8 * 4);
 }

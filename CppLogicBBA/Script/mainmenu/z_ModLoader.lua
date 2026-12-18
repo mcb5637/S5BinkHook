@@ -71,6 +71,7 @@ function ModLoaderMainmenu.Show()
 	XGUIEng.ShowAllSubWidgets("Screens", 0)
 	XGUIEng.ShowWidget("OptionsMenuCppLogic", 1)
 	ModLoaderMainmenu.Scroll:SetDataToScrollOver(ModLoaderMainmenu.ModPacks)
+	ModLoaderMainmenu.SettingsScrollDropdown:HideDropdown()
 end
 
 function ModLoaderMainmenu.LoadModpacks()
@@ -176,6 +177,7 @@ function ModLoaderMainmenu.ActionSelectMod()
 		return
 	end
 	ModLoaderMainmenu.SettingsScroll:SetDataToScrollOver(mp.Settings)
+	ModLoaderMainmenu.SettingsScrollDropdown:HideDropdown()
 end
 
 function ModLoaderMainmenu.UpdateDesc()

@@ -78,6 +78,8 @@ namespace EGL {
 
 		// set pos 588BB0 thiscall(pos*)
 		// 58916d weird ctor
+
+		static inline const BB::SerializationData* SerializationData = reinterpret_cast<const BB::SerializationData*>(0x876350);
 	};
 	static_assert(offsetof(CEffect, StartTurn) == 18 * 4);
 
@@ -114,6 +116,8 @@ namespace EGL {
 		static inline constexpr int vtp = 0x777640;
 		static inline constexpr int TypeDesc = 0x823638;
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0xD1E5044D);
+
+		static const BB::SerializationData SerializationData[];
 	};
 
 	class CFlyingEffect : public EGL::CEffect {
@@ -156,6 +160,11 @@ namespace EGL {
 		static void (*FlyingEffectOnHitCallback)(EGL::CFlyingEffect* eff);
 		static void (*FlyingEffectOnHitCallback2)(EGL::CFlyingEffect* eff);
 		static EGL::CFlyingEffect* CurrentHittingEffect;
+
+		static const BB::SerializationData SerializationData[];
+
+		// seridata of flying effect is all sorts of messed up, completely replace it
+		static void HookFixStorage();
 	};
 	//constexpr int i = offsetof(CFlyingEffect, FlyingEffectSlot.Speed) / 4;
 
@@ -187,6 +196,8 @@ namespace GGL {
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x2320F01D);
 
 		static void HookDealDamage();
+
+		static const BB::SerializationData SerializationData[];
 	};
 
 	class CCannonBallEffect : public EGL::CFlyingEffect {
@@ -209,11 +220,8 @@ namespace GGL {
 		GGL::CCannonBallEffectProps* CannonBallEffectProps;
 		int DamageAmount; // 50
 		float AoERange;
-		CompactedDamageClass DamageClass{shok::DamageClassId{}}; // 52 originally full damageclass, but i need storage ;)
-	private:
-		byte DamageClassPadding = 0;
-	public:
-		shok::AdvancedDealDamageSource AdvancedDamageSourceOverride; // originally part of damageclass
+		shok::DamageClassId DamageClass{}; // 52
+		shok::AdvancedDealDamageSource AdvancedDamageSourceOverride; // increases size
 
 	protected:
 		// ReSharper disable once CppHidingFunction
@@ -222,6 +230,7 @@ namespace GGL {
 
 		static void __fastcall CannonFromCreatorAdd(GGL::CCannonBallEffect* th, CProjectileEffectCreator* cr);
 		static void NAKED_DECL CannonFromCreatorAddASM();
+		GGL::CCannonBallEffect* CtorAdd();
 
 	public:
 		static bool FixDamageClass;
@@ -232,8 +241,11 @@ namespace GGL {
 		static inline constexpr int vtp = 0x777690;
 		static inline constexpr int TypeDesc = 0x82365C;
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0xDF09D9FD);
+
+
+		static const BB::SerializationData SerializationData[];
 	};
-	static_assert(sizeof(CCannonBallEffect) == 4 * 53);
+	static_assert(sizeof(CCannonBallEffect) == 4 * 53 + 4);
 
 	class CEffectLightning : public EGL::CEffect {
 	public:

@@ -165,9 +165,8 @@ void EGL::CFlyingEffect::FixOnLoad()
 {
 	auto* pr = this->LogicProps();
 	this->FlyingEffectProps = dynamic_cast<EGL::CFlyingEffectProps*>(pr);
-	this->FlyingEffectSlot.Speed = this->FlyingEffectProps->Speed; // probably gets reset to 0 somewhere, cause it should get serialized
-	this->FlyingEffectSlot.TargetPosition = this->TargetPosition;
-	this->FlyingEffectSlot.LastPosition = this->Position; // not entirely correct, but seems to be better than nothing
+	auto& slot = this->FlyingEffectSlot;
+	slot.Speed = this->FlyingEffectProps->Speed; // buggy, wrong offset, should be fixed, but for old save just in case
 }
 
 void GGL::CArrowEffect::FixOnLoad()
@@ -209,13 +208,11 @@ void __fastcall GGL::CCannonBallEffect::CannonFromCreatorAdd(GGL::CCannonBallEff
 {
 	if (GGL::CCannonBallEffect::FixDamageClass) {
 		th->DamageClass = cr->DamageClass;
-		th->DamageClassPadding = 0;
 		if (GGL::CCannonBallEffect::AddDamageSourceOverride)
 			th->AdvancedDamageSourceOverride = cr->AdvancedDamageSourceOverride;
 	}
 	else {
 		th->DamageClass = shok::DamageClassId::Invalid;
-		th->DamageClassPadding = 0;
 		th->AdvancedDamageSourceOverride = shok::AdvancedDealDamageSource::Unknown;
 	}
 }
@@ -234,6 +231,14 @@ void NAKED_DEF GGL::CCannonBallEffect::CannonFromCreatorAddASM() {
 		ret;
 	}
 }
+
+GGL::CCannonBallEffect* GGL::CCannonBallEffect::CtorAdd() {
+	auto* f = reinterpret_cast<GGL::CCannonBallEffect*(__thiscall*)(GGL::CCannonBallEffect*)>(0x4ff3de);
+	f(this);
+	AdvancedDamageSourceOverride = shok::AdvancedDealDamageSource::Unknown;
+	return this;
+}
+
 bool HookFromCreator_Hooked = false;
 void GGL::CCannonBallEffect::HookFromCreator()
 {
@@ -272,55 +277,47 @@ void __declspec(naked) arrowonhit_damage() {
 }
 void GGL::CArrowEffect::HookDealDamage()
 {
-	{
-		CppLogic::Hooks::SaveVirtualProtect vp{ 0x40, {
-			reinterpret_cast<void*>(0x5113C2),
-			reinterpret_cast<byte*>(0x4DBA20),
-			reinterpret_cast<byte*>(0x511637),
-		} };
-		CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x5113C2), &arrowonhit_damage, reinterpret_cast<void*>(0x5113CF));
-		// projectile creator bigger zero for AdvancedDamageSourceOverride
-		*reinterpret_cast<byte*>(0x4DBA20) = 0x89; // mov [esi+0x44], al -> mov [esi+0x44], eax
-		// arrow projcetile AdvancedDamageSourceOverride
-		*reinterpret_cast<byte*>(0x511634) = 0x8B; // mov al, [edi+0x44] -> mov eax, [edi+0x44]
-		*reinterpret_cast<byte*>(0x511637) = 0x89; // mov [esi+0xC8], al -> mov [esi+0xC8], eax
-	}
-	{
-		CppLogic::Hooks::SaveVirtualProtect vp{ reinterpret_cast<void*>(0x87BC20), sizeof(BB::SerializationData) };
-		auto* d = reinterpret_cast<BB::SerializationData*>(0x87BC20);
-		assert(d->SerializationName == std::string_view{ "Misses" });
-		d->DataConverter = BB::FieldSerializer::TypeInt;
-		d->Size = sizeof(int);
-	}
+	CppLogic::Hooks::SaveVirtualProtect vp{ 0x40, {
+		reinterpret_cast<void*>(0x5113C2),
+	} };
+	CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x5113C2), &arrowonhit_damage, reinterpret_cast<void*>(0x5113CF));
 }
+
+const BB::SerializationData GGL::CArrowEffect::SerializationData[] = {
+	BB::SerializationData::AutoBaseClass<GGL::CArrowEffect, EGL::CFlyingEffect>(),
+	BB::SerializationData::FieldData("FiringEntityID", offsetof(CArrowEffect, AttackerID), sizeof(AttackerID), reinterpret_cast<const BB::FieldSerializer*>(0x828a2c)),
+	BB::SerializationData::FieldData("TargetEntityID", offsetof(CArrowEffect, TargetID), sizeof(TargetID), reinterpret_cast<const BB::FieldSerializer*>(0x828a2c)),
+	BB::SerializationData::FieldData("OverrideDamage", offsetof(CArrowEffect, DamageAmount), sizeof(DamageAmount), reinterpret_cast<const BB::FieldSerializer*>(0x828a2c)),
+	BB::SerializationData::FieldData("Misses", offsetof(CArrowEffect, Misses), sizeof(Misses), reinterpret_cast<const BB::FieldSerializer*>(0x8289ec)),
+	// added
+	AutoMemberSerialization(CArrowEffect, AdvancedDamageSourceOverride),
+	BB::SerializationData::GuardData(),
+};
 
 void __declspec(naked) cannonballhit_damage() {
 	__asm {
-		push 1;
+		push 1; // range affects dmg
 
-		mov eax, [esi + 52 * 4];
-		shr eax, 24;
+		mov eax, [esi + 212];
 		cmp eax, 0;
 		jne pu;
 
 		mov eax, 3;
 	pu:
-		push eax;
+		push eax; // source
 
-		push 1;
-		push 1;
-		push 1;
-		mov eax, [esi + 52 * 4];
-		and eax, 0xFFFF;
-		push eax;
-		push[esi + 48 * 4];
-		push edx;
-		push edx;
-		fstp dword ptr [esp];
+		push 1; // stat
+		push 1; // xp
+		push 1; // feedback
+		push [esi + 52 * 4]; // dmgclass
+		push [esi + 48 * 4]; // player
+		push edx; // dmg
+		push edx; // range
+		fstp dword ptr [esp]; // replace range
 
 		lea eax, [esi + 16 * 4]; // pos
 		push eax;
-		push ebx;
+		push ebx; // attacker
 		call EGL::CGLEEntity::AdvancedDealAoEDamage;
 
 		mov eax, [esi + 0xC4];
@@ -352,6 +349,19 @@ void GGL::CCannonBallEffect::OnHitHooked()
 	// TODO remove rewriting vtable after kimichura removes the reset of it
 	HookOnHit();
 }
+
+const BB::SerializationData GGL::CCannonBallEffect::SerializationData[] = {
+	BB::SerializationData::AutoBaseClass<GGL::CCannonBallEffect, EGL::CFlyingEffect>(),
+	BB::SerializationData::FieldData("FiringEntityID", offsetof(CCannonBallEffect, AttackerID), sizeof(AttackerID), reinterpret_cast<const BB::FieldSerializer*>(0x8236c0)),
+	BB::SerializationData::FieldData("PlayerID", offsetof(CCannonBallEffect, PlayerID), sizeof(PlayerID), reinterpret_cast<const BB::FieldSerializer*>(0x8236c0)),
+	BB::SerializationData::FieldData("OverrideDamage", offsetof(CCannonBallEffect, DamageAmount), sizeof(DamageAmount), reinterpret_cast<const BB::FieldSerializer*>(0x8236c0)),
+	BB::SerializationData::FieldData("OverrideDamageRange", offsetof(CCannonBallEffect, AoERange), sizeof(AoERange), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)),
+	BB::SerializationData::FieldData("DamageClass", offsetof(CCannonBallEffect, DamageClass), sizeof(DamageClass), reinterpret_cast<const BB::FieldSerializer*>(0x860558)),
+	// added
+	AutoMemberSerialization(CCannonBallEffect, AdvancedDamageSourceOverride),
+	BB::SerializationData::GuardData(),
+};
+
 inline void(__thiscall* const ArrowOnHit)(GGL::CArrowEffect* th) = reinterpret_cast<void(__thiscall*)(GGL::CArrowEffect*)>(0x511336);
 void GGL::CArrowEffect::OnHitHooked()
 {
@@ -370,6 +380,73 @@ void EGL::CFlyingEffect::HookOnHit()
 			reinterpret_cast<void*>(0x7776B4) }};
 	*reinterpret_cast<void**>(0x778E48) = CppLogic::Hooks::MemberFuncPointerToVoid(&GGL::CArrowEffect::OnHitHooked, 0);
 	*reinterpret_cast<void**>(0x7776B4) = CppLogic::Hooks::MemberFuncPointerToVoid(&GGL::CCannonBallEffect::OnHitHooked, 0);
+}
+
+const BB::SerializationData EGL::CFlyingEffectSlot::SerializationData[] = {
+	BB::SerializationData::FieldData("StartTurn", offsetof(CFlyingEffectSlot, StartTurn), sizeof(StartTurn), reinterpret_cast<const BB::FieldSerializer*>(0x8236c0)),
+	BB::SerializationData::FieldData("a", offsetof(CFlyingEffectSlot, HeightPolyQuadratic), sizeof(HeightPolyQuadratic), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)),
+	BB::SerializationData::FieldData("b", offsetof(CFlyingEffectSlot, HeightPolyLinear), sizeof(HeightPolyLinear), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)),
+	BB::SerializationData::FieldData("c", offsetof(CFlyingEffectSlot, HeightPolyConst), sizeof(HeightPolyConst), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)),
+	BB::SerializationData::EmbeddedData("Position", offsetof(CFlyingEffectSlot, Position), sizeof(Position), reinterpret_cast<const BB::SerializationData*>(0x85d9b0)),
+	BB::SerializationData::EmbeddedData("StartPosition", offsetof(CFlyingEffectSlot, StartPosition), sizeof(StartPosition), reinterpret_cast<const BB::SerializationData*>(0x85d9b0)),
+	BB::SerializationData::FieldData("Orientation", offsetof(CFlyingEffectSlot, FlightDirection), sizeof(FlightDirection), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)),
+	BB::SerializationData::FieldData("Speed", offsetof(CFlyingEffectSlot, FlightDirection), sizeof(FlightDirection), reinterpret_cast<const BB::FieldSerializer*>(0x8236a0)), // to keep the misplaced offset out of the actual speed variable
+	// added
+	AutoMemberSerialization(CFlyingEffectSlot, TargetPosition),
+	AutoMemberSerialization(CFlyingEffectSlot, LastPosition),
+	AutoMemberSerializationName(CFlyingEffectSlot, FlightDirection, "SpeedFixed"),
+	BB::SerializationData::GuardData(),
+};
+
+const BB::SerializationData EGL::CFlyingEffect::SerializationData[] = {
+	BB::SerializationData::AutoBaseClass<CFlyingEffect, CEffect>(),
+	AutoMemberSerialization(CFlyingEffect, FlyingEffectSlot),
+	BB::SerializationData::EmbeddedData("TargetPosition", offsetof(CFlyingEffect, TargetPosition), sizeof(TargetPosition), reinterpret_cast<const BB::SerializationData*>(0x85d9b0)),
+	BB::SerializationData::GuardData(),
+};
+
+void EGL::CFlyingEffect::HookFixStorage() {
+	static bool Hooked = false;
+	if (Hooked)
+		return;
+	Hooked = true;
+	auto* cf = *BB::CClassFactory::GlobalObj;
+	auto entry = cf->Info.find(CFlyingEffect::Identifier);
+	if (entry == cf->Info.end())
+		throw 0;
+	entry->second.SData = SerializationData;
+
+	entry = cf->Info.find(GGL::CArrowEffect::Identifier);
+	if (entry == cf->Info.end())
+		throw 0;
+	entry->second.SData = GGL::CArrowEffect::SerializationData;
+
+	entry = cf->Info.find(GGL::CCannonBallEffect::Identifier);
+	if (entry == cf->Info.end())
+		throw 0;
+	entry->second.SData = GGL::CCannonBallEffect::SerializationData;
+
+	// arrow init & copy AdvancedDamageSourceOverride
+	{
+		CppLogic::Hooks::SaveVirtualProtect vp{ 0x40, {
+			reinterpret_cast<byte*>(0x4DBA20),
+			reinterpret_cast<byte*>(0x511637),
+		} };
+		// projectile creator bigger zero for AdvancedDamageSourceOverride
+		*reinterpret_cast<byte*>(0x4DBA20) = 0x89; // mov [esi+0x44], al -> mov [esi+0x44], eax
+		// arrow projcetile AdvancedDamageSourceOverride
+		*reinterpret_cast<byte*>(0x511634) = 0x8B; // mov al, [edi+0x44] -> mov eax, [edi+0x44]
+		*reinterpret_cast<byte*>(0x511637) = 0x89; // mov [esi+0xC8], al -> mov [esi+0xC8], eax
+	}
+	// cannonball init & copy AdvancedDamageSourceOverride
+	{
+		CppLogic::Hooks::SaveVirtualProtect vp{ 0x40, {
+			reinterpret_cast<byte*>(0x004FF605),
+		} };
+		static_assert(sizeof(GGL::CCannonBallEffect) == 0xd8);
+		*reinterpret_cast<byte*>(0x004FF605) = 0xd8;
+		CppLogic::Hooks::RedirectCall(reinterpret_cast<void*>(0x4ff61d), CppLogic::Hooks::MemberFuncPointerToVoid(&GGL::CCannonBallEffect::CtorAdd, 0));
+	}
 }
 
 static inline void(__stdcall* const rain_slot_fill)(GGL::CEffectRain::CSlotStartTurn* th, EGL::SSlotArgsStartTurn* d) = reinterpret_cast<void(__stdcall*)(GGL::CEffectRain::CSlotStartTurn*, EGL::SSlotArgsStartTurn*)>(0x5170E0);

@@ -1594,12 +1594,12 @@ namespace CppLogic::Logic {
 			auto* m = L.NewUserClass<LogicModel>();
 			L.Push("Model");
 			L.GetTableRaw(1);
-			m->ModelId = L.CheckEnum<shok::ModelId>(-1);
+			m->ModelId = L.CheckEnum<shok::ModelId>(-1, true);
 			L.Pop(1);
 
 			L.Push("Anim");
 			L.GetTableRaw(1);
-			m->AnimId = L.CheckEnum<shok::AnimationId>(-1);
+			m->AnimId = L.CheckEnum<shok::AnimationId>(-1, true);
 			L.Pop(1);
 
 			L.Push("StartTime");

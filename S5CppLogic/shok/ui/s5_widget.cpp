@@ -881,6 +881,36 @@ EGUIX::CMaterial* GGUI::OnScreenInfoRenderer::GetRefinerResourceIcon(shok::Resou
     return onscreeninforender_getrefresicon(this, rt);
 }
 
+const char* GGUI::OnScreenInfoRenderer::GetResourceNameKey(shok::ResourceType rt) {
+
+	switch (rt) {
+		case shok::ResourceType::Gold:
+		case shok::ResourceType::GoldRaw:
+			return "InGameMessages/GUI_NameMoney";
+		case shok::ResourceType::Stone:
+		case shok::ResourceType::StoneRaw:
+			return "InGameMessages/GUI_NameStone";
+		case shok::ResourceType::Iron:
+		case shok::ResourceType::IronRaw:
+			return "InGameMessages/GUI_NameIron";
+		case shok::ResourceType::Sulfur:
+		case shok::ResourceType::SulfurRaw:
+			return "InGameMessages/GUI_NameSulfur";
+		case shok::ResourceType::Clay:
+		case shok::ResourceType::ClayRaw:
+			return "InGameMessages/GUI_NameClay";
+		case shok::ResourceType::Wood:
+		case shok::ResourceType::WoodRaw:
+			return "InGameMessages/GUI_NameWood";
+		case shok::ResourceType::Faith:
+			return "InGameMessages/GUI_NameFaith";
+		case shok::ResourceType::WeatherEnergy:
+			return "InGameMessages/GUI_NameWeatherEnergy";
+		default:
+			return "InGameMessages/GUI_NameSilver";
+	}
+}
+
 static inline void(__thiscall* const showresfloatie)(GGUI::C3DOnScreenInformationCustomWidget* th, shok::EntityId eid, int am) = reinterpret_cast<void(__thiscall*)(GGUI::C3DOnScreenInformationCustomWidget*, shok::EntityId, int)>(0x536361);
 void GGUI::C3DOnScreenInformationCustomWidget::ShowResourceFloatieOnEntity(shok::EntityId eid, int amount)
 {

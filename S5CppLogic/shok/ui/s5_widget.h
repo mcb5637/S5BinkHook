@@ -762,6 +762,9 @@ namespace GGUI {
 		EGUIX::CMaterial* GetResourceIcon(shok::ResourceType rt); // does not return wood icon without patching
 		EGUIX::CMaterial* GetRefinerResourceIcon(shok::ResourceType rt);
 
+
+		static const char* GetResourceNameKey(shok::ResourceType rt);
+
 		// 542722 get worker icon (shok::String* typename)
 		// ctor 541827
 

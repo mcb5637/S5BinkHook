@@ -552,11 +552,11 @@ void CppLogic::Serializer::ObjectAccess::PushSD(luaext::State L, std::string_vie
 	}
 }
 
-void CppLogic::Serializer::ObjectAccess::PushObject(luaext::State L, std::string_view n, BB::IObject* obj, int id, void(*onWrite)(int id), shok::ClassId c, void** owner)
+void CppLogic::Serializer::ObjectAccess::PushObject(luaext::State L, std::string_view n, BB::IObject* obj, int id, void(*onWrite)(int id), shok::ClassId c, void** owner, void(*onNew)(int id, shok::ClassId c, void** owner))
 {
 	if (c == shok::ClassId::Invalid)
 		c = obj->GetClassIdentifier();
-	L.NewUserClass<BBObjectAccess>(n, obj, (*BB::CClassFactory::GlobalObj)->GetSerializationDataForClass(c), id, onWrite, owner);
+	L.NewUserClass<BBObjectAccess>(n, obj, (*BB::CClassFactory::GlobalObj)->GetSerializationDataForClass(c), id, onWrite, owner, onNew);
 }
 
 void CppLogic::Serializer::ObjectAccess::PushObject(luaext::State L, std::string_view n, void* obj, const BB::SerializationData* sd, int id, void(*onWrite)(int id))
@@ -709,8 +709,8 @@ CppLogic::Serializer::StructAccess::Iter::Iter(void* o, const BB::SerializationD
 	CurrentSubObject = SeriData;
 }
 
-CppLogic::Serializer::BBObjectAccess::BBObjectAccess(std::string_view name, void* obj, const BB::SerializationData* sd, int id, void(*onWrite)(int id), void** owner)
-	: StructAccess(name, obj, sd, id, onWrite), Owner(owner)
+CppLogic::Serializer::BBObjectAccess::BBObjectAccess(std::string_view name, void* obj, const BB::SerializationData* sd, int id, void(*onWrite)(int id), void** owner, void(*onNew)(int id, shok::ClassId c, void** owner))
+	: StructAccess(name, obj, sd, id, onWrite), Owner(owner), OnNew(onNew)
 {
 }
 
@@ -752,17 +752,24 @@ int CppLogic::Serializer::BBObjectAccess::New(luaext::State L)
 		id = L.CheckEnum<shok::ClassId>(2);
 	bool free = L.OptBool(3, true);
 	th->OnWrite(th->Id);
-	if (free && th->Object != nullptr) {
-		delete static_cast<BB::IObject*>(th->Object);
-		th->Object = nullptr;
-		*th->Owner = nullptr;
-	}
-	if (id != shok::ClassId::Invalid)
-	{
-		BB::CClassFactory* f = *BB::CClassFactory::GlobalObj;
-		th->Object = f->CreateObject(id);
-		*th->Owner = th->Object;
+	BB::CClassFactory* f = *BB::CClassFactory::GlobalObj;
+	if (th->OnNew != nullptr) {
+		th->OnNew(th->Id, id, th->Owner);
+		th->Object = *th->Owner;
 		th->SeriData = f->GetSerializationDataForClass(id);
+	}
+	else {
+		if (free && th->Object != nullptr) {
+			delete static_cast<BB::IObject*>(th->Object);
+			th->Object = nullptr;
+			*th->Owner = nullptr;
+		}
+		if (id != shok::ClassId::Invalid)
+		{
+			th->Object = f->CreateObject(id);
+			*th->Owner = th->Object;
+			th->SeriData = f->GetSerializationDataForClass(id);
+		}
 	}
 	L.SetTop(1);
 	return 1;

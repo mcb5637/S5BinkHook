@@ -4235,6 +4235,7 @@ function CppLogic.ModLoader.GetFeedbackEventMem(tid) end
 --- accesses a damageclass memory
 --- warning: has no semantic checks, it is easy to crash your game by modifying memory!
 --- gets reloaded by shok automatically
+--- note: the damageclass has automatic memory management, it will automatically choose if it needs to be freed on calling New
 --- @param tid number
 --- @return CppStructAccess
 function CppLogic.ModLoader.GetDamageClassMem(tid) end

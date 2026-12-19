@@ -1562,9 +1562,17 @@ int CppLogic::ModLoader::ModLoader::GetDamageClassMem(luaext::State l) {
 	auto id = L.CheckEnum<shok::DamageClassId>(1);
 	auto* mng = (*Framework::CMain::GlobalObj)->GluePropsManager->DamageClassesPropsManager;
 	auto& cl = mng->GetRef(id);
-	Serializer::ObjectAccess::PushObject(L, "ModLoader.GetDamageClassMem", cl, 0, [](int) {
+	Serializer::ObjectAccess::PushObject(L, "ModLoader.GetDamageClassMem", cl, static_cast<int>(id), [](int) {
 		DataTypeLoaderReload<shok::DamageClassId>::Obj.OnIdLoaded(shok::DamageClassId::Invalid);
-	}, shok::ClassId::Invalid, reinterpret_cast<void**>(&cl));
+	}, shok::ClassId::Invalid, reinterpret_cast<void**>(&cl), [](int id, shok::ClassId cl, void** owner) {
+		auto* mng = (*Framework::CMain::GlobalObj)->GluePropsManager->DamageClassesPropsManager;
+		BB::CClassFactory* f = *BB::CClassFactory::GlobalObj;
+		auto* orig = mng->DamageClass.at(id);
+		if (*owner != orig) {
+			delete static_cast<BB::IObject*>(*owner);
+		}
+		*owner = f->CreateObject(cl);
+	});
 	return 1;
 }
 

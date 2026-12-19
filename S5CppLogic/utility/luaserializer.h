@@ -135,7 +135,7 @@ namespace CppLogic::Serializer {
 	protected:
 		static void PushSD(luaext::State L, std::string_view n, void* obj, const BB::SerializationData* sd, int id = 0, void(*onWrite)(int id) = nullptr, bool listElement = false);
 	public:
-		static void PushObject(luaext::State L, std::string_view n, BB::IObject* obj, int id = 0, void(*onWrite)(int id) = nullptr, shok::ClassId c = shok::ClassId::Invalid, void** owner = nullptr);
+		static void PushObject(luaext::State L, std::string_view n, BB::IObject* obj, int id = 0, void(*onWrite)(int id) = nullptr, shok::ClassId c = shok::ClassId::Invalid, void** owner = nullptr, void(*onNew)(int id, shok::ClassId c, void** owner) = nullptr);
 		static void PushObject(luaext::State L, std::string_view n, void* obj, const BB::SerializationData* sd, int id = 0, void(*onWrite)(int id) = nullptr);
 
 		static constexpr std::array LuaMethods{
@@ -218,6 +218,7 @@ namespace CppLogic::Serializer {
 
 	class BBObjectAccess : public StructAccess {
 		void** Owner;
+		void(*OnNew)(int id, shok::ClassId c, void** owner);
 	public:
 		static int GetType(luaext::State L);
 		static int ObjectType(luaext::State L);
@@ -226,7 +227,7 @@ namespace CppLogic::Serializer {
 
 		using InheritsFrom = std::tuple<StructAccess>;
 
-		BBObjectAccess(std::string_view name, void* obj, const BB::SerializationData* sd, int id, void(*onWrite)(int id), void** owner = nullptr);
+		BBObjectAccess(std::string_view name, void* obj, const BB::SerializationData* sd, int id, void(*onWrite)(int id), void** owner = nullptr, void(*onNew)(int id, shok::ClassId c, void** owner) = nullptr);
 
 		static constexpr std::array LuaMethods{
 			luaext::FuncReference::GetRef<GetType>("GetType"),

@@ -4563,6 +4563,7 @@ function RedirectLayerPopHelper:Set(n, r) end
 ---@field KeepArchive boolean
 ---@field UserRequestable boolean
 ---@field ScriptLib boolean
+---@field DescriptionUseSTT boolean
 ---@field Archive nil|ArchivePopHelper
 ---@field RedirectLayer nil|RedirectLayerPopHelper
 

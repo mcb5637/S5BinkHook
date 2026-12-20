@@ -489,7 +489,7 @@ namespace CppLogic::ModLoader {
 		std::vector<std::string> Required, Incompatible, Override;
 		std::vector<Setting> Settings;
 		bool DataMod = false, ScriptMod = false, MainmenuMod = false, KeepArchive = false;
-		bool UserRequestable = false, ScriptLib = false;
+		bool UserRequestable = false, ScriptLib = false, DescriptionUseSTT = false;
 
 		static const BB::SerializationData SerializationData[];
 		static const BB::SerializationData SerializationDataEx[];

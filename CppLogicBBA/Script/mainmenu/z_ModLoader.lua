@@ -7,6 +7,7 @@ Script.Load("Data\\Script\\InterfaceTools\\AutoScroll.lua")
 ---@field Description string
 ---@field MainmenuMod boolean
 ---@field UserRequestable boolean
+---@field DescriptionUseSTT boolean
 ---@field Settings CPPLMMOption[]
 
 ---@class CPPLMMOption : ModpackDescOption
@@ -54,6 +55,7 @@ function StartMenu.Start(_StartVideoFlag)
 	xpcall(function()
 			   ModLoader.LoadSTTOverride("CppLogic_Mainmenu")
 			   ModLoaderMainmenu.LoadModpacks()
+			   ModLoaderMainmenu.LoadModpackSTTs()
 			   ModLoaderMainmenu.LoadMainmenuModPacks()
 		   end, CppLogic.ModLoader.InvalidMainMenuModpackMsg)
 end
@@ -75,6 +77,17 @@ function ModLoaderMainmenu.Show()
 end
 
 function ModLoaderMainmenu.LoadModpacks()
+	---@param mp ModpackDesc
+	---@param key string
+	---@return string
+	local function maybeSTT(mp, key)
+		if mp.DescriptionUseSTT then
+			return key
+		else
+			return XGUIEng.GetStringTableText(key)
+		end
+	end
+
 	---@type CPPLMMMod[]
 	ModLoaderMainmenu.ModPacks = {}
 	for _, m in ipairs(CppLogic.ModLoader.GetModpacks()) do
@@ -88,6 +101,7 @@ function ModLoaderMainmenu.LoadModpacks()
 				MainmenuMod = mp.MainmenuMod,
 				UserRequestable = mp.UserRequestable,
 				Settings = mp.Settings,
+				DescriptionUseSTT = mp.DescriptionUseSTT,
 			}
 			for _, s in ipairs(i.Settings) do
 				local isBool = true
@@ -102,8 +116,8 @@ function ModLoaderMainmenu.LoadModpacks()
 			---@type CPPLMMOption
 			local o = {
 				Key = "",
-				Name = XGUIEng.GetStringTableText("CppLogic_Mainmenu/On"),
-				Tooltip = XGUIEng.GetStringTableText("CppLogic_Mainmenu/OnTT"),
+				Name = maybeSTT(mp, "CppLogic_Mainmenu/On"),
+				Tooltip = maybeSTT(mp, "CppLogic_Mainmenu/OnTT"),
 				Type = ModLoaderMainmenu.ModSettingType.Active,
 				Options = {},
 				UI = false,
@@ -111,8 +125,8 @@ function ModLoaderMainmenu.LoadModpacks()
 			table.insert(i.Settings, 1, o)
 			o = {
 				Key = "",
-				Name = XGUIEng.GetStringTableText("CppLogic_Mainmenu/Ingame"),
-				Tooltip = XGUIEng.GetStringTableText("CppLogic_Mainmenu/IngameTT"),
+				Name = maybeSTT(mp, "CppLogic_Mainmenu/Ingame"),
+				Tooltip = maybeSTT(mp, "CppLogic_Mainmenu/IngameTT"),
 				Type = ModLoaderMainmenu.ModSettingType.Ingame,
 				Options = {},
 				UI = false,
@@ -120,8 +134,8 @@ function ModLoaderMainmenu.LoadModpacks()
 			table.insert(i.Settings, 2, o)
 			o = {
 				Key = "",
-				Name = XGUIEng.GetStringTableText("CppLogic_Mainmenu/Mainmenu"),
-				Tooltip = XGUIEng.GetStringTableText("CppLogic_Mainmenu/MainmenuTT"),
+				Name = maybeSTT(mp, "CppLogic_Mainmenu/Mainmenu"),
+				Tooltip = maybeSTT(mp, "CppLogic_Mainmenu/MainmenuTT"),
 				Type = ModLoaderMainmenu.ModSettingType.MainMenu,
 				Options = {},
 				UI = false,
@@ -147,6 +161,16 @@ function ModLoaderMainmenu.LoadModpacks()
 		end
 	end
 	ModLoaderMainmenu.StoreUserRequestedModpacks() -- clear out no longer existing modpacks
+end
+
+function ModLoaderMainmenu.LoadModpackSTTs()
+	for _, mp in ipairs(ModLoaderMainmenu.ModPacks) do
+		if mp.DescriptionUseSTT then
+			local arch = CppLogic.ModLoader.LoadModpackBBA(mp.Name)
+			ModLoader.LoadSTTOverride(mp.Name.."_MainMenu")
+			arch:Remove()
+		end
+	end
 end
 
 function ModLoaderMainmenu.StoreUserRequestedModpacks()
@@ -187,7 +211,11 @@ function ModLoaderMainmenu.UpdateDesc()
 		XGUIEng.SetText("OptionsMenuCppLogic_Settings_Desc", "")
 		return
 	end
-	XGUIEng.SetText("OptionsMenuCppLogic_Settings_Desc", mp.Description or "")
+	if mp.DescriptionUseSTT and mp.Description ~= "" then
+		XGUIEng.SetTextKeyName("OptionsMenuCppLogic_Settings_Desc", mp.Description or "")
+	else
+		XGUIEng.SetText("OptionsMenuCppLogic_Settings_Desc", mp.Description or "")
+	end
 end
 
 ---@param s CPPLMMOption
@@ -235,8 +263,12 @@ end
 ---@param mp CPPLMMMod
 ---@param drop CPPLAutoScroll<string>
 function ModLoaderMainmenu.SettingButtonUpdate(w, s, mp, drop)
-	XGUIEng.SetText(w, s.Name)
-	CppLogic.UI.WidgetSetTooltipString(w, s.Tooltip, false)
+	if mp.DescriptionUseSTT then
+		XGUIEng.SetTextKeyName(w, s.Name)
+	else
+		XGUIEng.SetText(w, s.Name)
+	end
+	CppLogic.UI.WidgetSetTooltipString(w, s.Tooltip, mp.DescriptionUseSTT)
 	local high = false
 	if s.Type == ModLoaderMainmenu.ModSettingType.Active then
 		if mp.MainmenuMod or mp.UserRequestable then
@@ -295,13 +327,23 @@ end
 ---@param w widget
 ---@param o string
 ---@param s CPPLMMOption
-function ModLoaderMainmenu.SettingDropdownUpdate(w, o, s)
-	XGUIEng.SetText(w, "@center|"..o)
+---@param mp CPPLMMMod
+function ModLoaderMainmenu.SettingDropdownUpdate(w, o, s, mp)
+	if mp.DescriptionUseSTT then
+		XGUIEng.SetTextKeyName(w, mp.Name.."_MainMenu/"..s.Key.."_"..o)
+	else
+		XGUIEng.SetText(w, "@center|"..o)
+	end
 	XGUIEng.HighLightButton(w, s.Set == o and 1 or 0)
 end
 
 function ModLoaderMainmenu.UpdateSettingDropdown()
 	local w = XGUIEng.GetCurrentWidgetID()
+	---@type CPPLMMMod?
+	local mp = ModLoaderMainmenu.Scroll:GetSelected()
+	if not mp then
+		return
+	end
 	---@type string?
 	local o = ModLoaderMainmenu.SettingsScrollDropdown:GetElementOf(w)
 	if not o then
@@ -312,7 +354,7 @@ function ModLoaderMainmenu.UpdateSettingDropdown()
 	if not s then
 		return
 	end
-	ModLoaderMainmenu.SettingDropdownUpdate(w, o, s)
+	ModLoaderMainmenu.SettingDropdownUpdate(w, o, s, mp)
 end
 
 ---@param w widget

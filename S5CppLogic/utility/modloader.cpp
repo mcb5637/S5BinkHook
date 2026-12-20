@@ -1753,6 +1753,7 @@ const BB::SerializationData CppLogic::ModLoader::ModpackDesc::SerializationData[
 	AutoMemberSerialization(ModpackDesc, KeepArchive),
 	AutoMemberSerialization(ModpackDesc, UserRequestable),
 	AutoMemberSerialization(ModpackDesc, ScriptLib),
+	AutoMemberSerialization(ModpackDesc, DescriptionUseSTT),
 	BB::SerializationData::GuardData(),
 };
 const BB::SerializationData CppLogic::ModLoader::ModpackDesc::SerializationDataEx[]{

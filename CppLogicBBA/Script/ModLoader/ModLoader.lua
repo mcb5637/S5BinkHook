@@ -1350,6 +1350,9 @@ function ModLoader.UnloadScriptLibs()
 end
 
 function ModLoader.FixExtraPlayers()
+    if not Score then
+        return
+    end
 	local max = CppLogic.ModLoader.GetMaxPlayers()
 	for i = 9, max do
 		Score.Player[i] = {}

@@ -60,6 +60,7 @@ namespace EGUIX {
 		shok::String RawString;
 
 		const char* GetString();
+		[[nodiscard]] std::string_view GetStringView() const;
 
 		static inline constexpr int vtp = 0x7809A4;
 		static inline constexpr int TypeDesc = 0x833530;
@@ -145,6 +146,17 @@ namespace EGUIX {
 		static constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x813DE3B6);
 
 		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
+
+		static shok::Keys ExtractKey(char c);
+		static shok::Keys ExtractModifiers(char c);
+
+		void SetEncodedShortcut(shok::Keys key, shok::Keys modifier, shok::Keys ignoreModifiers, bool shortCutWhenHighlighted);
+
+	private:
+		static char EncodeKey(shok::Keys k);
+		static char EncodeModifier(shok::Keys k);
+		static bool __stdcall ShortcutCmpOverride(EGUIX::CButtonHelper* th, BB::CEvent* ev, EGUIX::CBaseWidget* wid);
+		static void NAKED_DECL ShortcutCmpOverrideAsm();
 	};
 	static_assert(sizeof(EGUIX::CButtonHelper) == 38 * 4);
 

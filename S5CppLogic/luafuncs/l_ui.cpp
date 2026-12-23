@@ -389,6 +389,14 @@ namespace CppLogic::UI {
 			return 0;
 		}
 
+		void ButtonSetExtendedShortcutString(EGUIX::CBaseWidget* wid, int key, int modifier, int ignoreModifier, std::optional<bool> shortCutWhenHighlighted) {
+			EGUIX::CButtonHelper* b = wid->GetButtonHelper();
+			if (!b)
+				throw lua::LuaException("no button");
+			EGUIX::CButtonHelper::HookShortcutComparison();
+			b->SetEncodedShortcut(static_cast<shok::Keys>(key), static_cast<shok::Keys>(modifier), static_cast<shok::Keys>(ignoreModifier), shortCutWhenHighlighted.value_or(false));
+		}
+
 		int WidgetSetGroup(luaext::State L) {
 			EGUIX::CBaseWidget* wid = L.CheckWidget(1);
 			const char* s = L.CheckString(2);
@@ -1754,6 +1762,7 @@ namespace CppLogic::UI {
 			luaext::FuncReference::GetRef<StaticTextWidgetSetLineDistanceFactor>("StaticTextWidgetSetLineDistanceFactor"),
 			luaext::FuncReference::GetRef<ButtonGetShortcutString>("ButtonGetShortcutString"),
 			luaext::FuncReference::GetRef<ButtonSetShortcutString>("ButtonSetShortcutString"),
+			luaext::FuncReference::GetRef<ButtonSetExtendedShortcutString>("ButtonSetExtendedShortcutString"),
 			luaext::FuncReference::GetRef<WidgetSetGroup>("WidgetSetGroup"),
 			luaext::FuncReference::GetRef<TextButtonSetCenterText>("TextButtonSetCenterText"),
 			luaext::FuncReference::GetRef<FontGetConfig>("FontGetConfig"),

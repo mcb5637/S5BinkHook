@@ -3513,6 +3513,13 @@ function CppLogic.UI.ButtonGetShortcutString(wid) end
 --- @param str string
 --- @param isSTTKey boolean|nil (optional, default false) if true, sets this as string table text key
 function CppLogic.UI.ButtonSetShortcutString(wid, str, isSTTKey) end
+--- sets extended shortcut string
+--- @param wid widget
+--- @param key number key code
+--- @param modifier number required modifier codes added with +
+--- @param ignoreModifier number ignored modifiuer codes added with +
+--- @param shortCutWhenHighlighted boolean? if true, allows using the shortcut even when the button is highlighted
+function CppLogic.UI.ButtonSetExtendedShortcutString(wid, key, modifier, ignoreModifier, shortCutWhenHighlighted) end
 
 --- sets, if text in a text button is centered vertically. true by default, code for this added by CppLogic.
 ---@param wid widget

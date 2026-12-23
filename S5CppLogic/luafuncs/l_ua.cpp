@@ -294,7 +294,7 @@ namespace CppLogic::UA {
 		CppLogic::Iterator::PredicatePriority<EGL::CGLEEntity> prio2{ &buil,1 };
 		CppLogic::Iterator::EntityPredicateIsNotInBuilding notinbuild{};
 		if (notFleeing) {
-			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, 500 };
+			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, FleeingRange };
 			CppLogic::Iterator::PredicateStaticAnd<EGL::CGLEEntity, 11> a{
 				&relev, &cat, &ali, &nsol, &vis, &notinbuild, &cir, &pl, &prio1, &prio2, &nflee,
 			};
@@ -324,7 +324,7 @@ namespace CppLogic::UA {
 			return this->CheckTargetCache(e->EntityId, 1);
 		});
 		if (notFleeing) {
-			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, 500 };
+			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, FleeingRange };
 			CppLogic::Iterator::PredicateStaticAnd<EGL::CGLEEntity, 9> a{
 				&relev, &catLeader, &ali, &nsol, &vis, &notinbuild, &pl, &cir, &nflee,
 			};
@@ -351,7 +351,7 @@ namespace CppLogic::UA {
 		CppLogic::Iterator::EntityPredicateOfAnyPlayer pl{};
 		CppLogic::Iterator::EntityPredicateOfAnyPlayer::FillHostilePlayers(pl.players, player);
 		if (notFleeing) {
-			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, 500 };
+			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, FleeingRange };
 			CppLogic::Iterator::PredicateStaticAnd<EGL::CGLEEntity, 9> a{
 				&relev, &catLeader, &ali, &nsol, &vis, &notinbuild, &pl, &cir, &nflee,
 			};
@@ -414,7 +414,7 @@ namespace CppLogic::UA {
 		});
 		CppLogic::Iterator::PredicateStaticOr<EGL::CGLEEntity, 2> cat{ &catHe, &catCan };
 		if (notFleeing) {
-			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, 500 };
+			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, FleeingRange };
 			CppLogic::Iterator::PredicateStaticAnd<EGL::CGLEEntity, 9> a{
 				&relev, &cat, &ali, &vis, &notinbuild, &pl, &cir, &fun, &nflee,
 			};
@@ -443,7 +443,7 @@ namespace CppLogic::UA {
 		if (!IgnoreFleeing)
 			return true;
 		if (auto* m = dynamic_cast<EGL::CMovingEntity*>(e)) {
-			return !m->IsFleeingFrom(LastPos, 500);
+			return !m->IsFleeingFrom(LastPos, FleeingRange);
 		}
 		return true;
 	}
@@ -625,7 +625,7 @@ namespace CppLogic::UA {
 		CppLogic::Iterator::EntityPredicateOfAnyPlayer pl{};
 		CppLogic::Iterator::EntityPredicateOfAnyPlayer::FillHostilePlayers(pl.players, player);
 		if (notFleeing) {
-			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, 500 };
+			CppLogic::Iterator::EntityPredicateIsNotFleeingFrom nflee{ p, FleeingRange };
 			CppLogic::Iterator::PredicateStaticAnd<EGL::CGLEEntity, 7> a{
 				&relev, &cat, &ali, &vis, &pl, &cir, &nflee,
 			};

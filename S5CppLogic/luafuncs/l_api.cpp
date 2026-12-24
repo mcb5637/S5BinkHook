@@ -767,6 +767,11 @@ namespace CppLogic::API {
 			auto* m = *Framework::CMain::GlobalObj;
 			m->Data.ReplayToLoad = name;
 			m->ToDo = Framework::CMain::NextMode::LoadReplay;
+			m->Data.SavegameToLoad = "";
+			m->Data.CurrentMap.MapName = "";
+			m->Data.CurrentMap.MapGUID = "";
+			m->Data.CurrentMap.MapCampagnName = "";
+			m->Data.CurrentMap.MapType = shok::MapType::Singleplayer;
 		}
 
 		bool IsReplayRunning() {

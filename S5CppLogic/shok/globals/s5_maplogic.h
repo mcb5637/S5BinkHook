@@ -533,7 +533,7 @@ namespace EGL {
 		virtual void unknown16() = 0;
 		virtual void unknown17() = 0;
 		virtual CPlayerExplorationHandler* GetExplorationHandlerByPlayer(shok::PlayerId pl) = 0; // 20
-		virtual void CalcHash(int* h) = 0; // max entity slot used, entityids, num entities, max effect slot used, RNG, time
+		virtual void CalcHash(int* h) = 0; // max entity slot used, entityids, num entities, max effect slot used, RNG, InGameTime->Tick
 		virtual shok::EntityId CreateEntity(EGL::CGLEEntityCreator* data, int i) = 0; // 22
 	public:
 		virtual shok::EffectId CreateEffect(EGL::CGLEEffectCreator* data) = 0;
@@ -558,6 +558,8 @@ namespace EGL {
 		static void HookOnMapscriptLoaded();
 		static void (*OnMapscriptLoaded)();
 
+		static void HookFixDeserialize();
+
 		static inline EGL::CGLEGameLogic** const GlobalObj = reinterpret_cast<EGL::CGLEGameLogic**>(0x895DAC); // also 85A3A4, 85a39c
 		static inline int* const MapSize = reinterpret_cast<int*>(0x898B74);
 
@@ -566,6 +568,7 @@ namespace EGL {
 		static void __stdcall OnMapscriptLoadedCaller();
 		static void __thiscall LoadMapscriptOverride(CGLEGameLogic* th, const char* path);
 		static void NAKED_DECL LoadMapscriptOverrideASM();
+		void __thiscall DeserializeFixedOverride(const char* folder);
 	};
 	static_assert(offsetof(CGLEGameLogic, RNG) == 4 * 34);
 	static_assert(sizeof(CGLEGameLogic) == 144);

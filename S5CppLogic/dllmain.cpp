@@ -385,6 +385,7 @@ void InitGame() {
 	GGL::ExperienceClass::HookFixSeriData();
 	RWE::HookFixEngine();
 	EGL::CFlyingEffect::HookFixStorage();
+	EGL::CGLEGameLogic::HookFixDeserialize();
 }
 
 double Version = 0.0;

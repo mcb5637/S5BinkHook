@@ -1058,7 +1058,26 @@ void NAKED_DEF EGL::CGLEGameLogic::LoadMapscriptOverrideASM() {
 	}
 }
 
-void(*EGL::CGLEGameLogic::OnMapscriptLoaded)() = nullptr;
+void __thiscall EGL::CGLEGameLogic::DeserializeFixedOverride(const char* folder) {
+	auto* f = reinterpret_cast<void(__thiscall*)(CGLEGameLogic*, const char*)>(0x5752a5);
+	f(this, folder);
+	auto seri = BB::CBinarySerializer::CreateUnique();
+	auto file = std::format("{}\\{}", folder, reinterpret_cast<const char*>(0x783664));
+	BB::CFileStreamEx str{};
+	str.OpenFile(file.c_str(), BB::IStream::Flags::DefaultRead);
+	seri->DeserializeByData(&str, &RNG, reinterpret_cast<BB::SerializationData*(__stdcall*)()>(0x571d70)());
+}
+
+void EGL::CGLEGameLogic::HookFixDeserialize() {
+	static bool Hooked = false;
+	if (Hooked)
+		return;
+	Hooked = true;
+	CppLogic::Hooks::SaveVirtualProtect vp{ reinterpret_cast<void*>(0x783a10), 0x10 };
+	*reinterpret_cast<void**>(0x783a10) = CppLogic::Hooks::MemberFuncPointerToVoid(&CGLEGameLogic::DeserializeFixedOverride, 0);
+}
+
+void (*EGL::CGLEGameLogic::OnMapscriptLoaded)() = nullptr;
 bool HookOnMapscriptLoadedHooked = false;
 void EGL::CGLEGameLogic::HookOnMapscriptLoaded()
 {

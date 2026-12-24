@@ -1594,6 +1594,25 @@ int CppLogic::ModLoader::ModLoader::GetFeedbackEventMem(luaext::State l) {
 	return 1;
 }
 
+int CppLogic::ModLoader::ModLoader::GetDamageClassMem(luaext::State l) {
+	luaext::State L{ l };
+	auto id = L.CheckEnum<shok::DamageClassId>(1);
+	auto* mng = (*Framework::CMain::GlobalObj)->GluePropsManager->DamageClassesPropsManager;
+	auto& cl = mng->GetRef(id);
+	Serializer::ObjectAccess::PushObject(L, "ModLoader.GetDamageClassMem", cl, static_cast<int>(id), [](int) {
+		DataTypeLoaderReload<shok::DamageClassId>::Obj.OnIdLoaded(shok::DamageClassId::Invalid);
+	}, shok::ClassId::Invalid, reinterpret_cast<void**>(&cl), [](int id, shok::ClassId cl, void** owner) {
+		auto* mng = (*Framework::CMain::GlobalObj)->GluePropsManager->DamageClassesPropsManager;
+		BB::CClassFactory* f = *BB::CClassFactory::GlobalObj;
+		auto* orig = mng->DamageClass.at(id);
+		if (*owner != orig) {
+			delete static_cast<BB::IObject*>(*owner);
+		}
+		*owner = f->CreateObject(cl);
+	});
+	return 1;
+}
+
 int CppLogic::ModLoader::ModLoader::SetMaxPlayers(luaext::State L) {
 	Mod::Player::ExtraPlayerManager::GlobalObj().SetMaxPlayer(static_cast<shok::PlayerId>(L.CheckInt(1)));
 	L.Push(Mod::Player::ExtraPlayerManager::GlobalObj().GetMaxPlayer());
@@ -1772,6 +1791,7 @@ const BB::SerializationData CppLogic::ModLoader::ModpackDesc::SerializationData[
 	AutoMemberSerialization(ModpackDesc, KeepArchive),
 	AutoMemberSerialization(ModpackDesc, UserRequestable),
 	AutoMemberSerialization(ModpackDesc, ScriptLib),
+	AutoMemberSerialization(ModpackDesc, DescriptionUseSTT),
 	BB::SerializationData::GuardData(),
 };
 const BB::SerializationData CppLogic::ModLoader::ModpackDesc::SerializationDataEx[]{

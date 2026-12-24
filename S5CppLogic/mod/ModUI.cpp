@@ -421,7 +421,7 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget*
 			bool changed = false;
 			if (Mode() == Modes::Int || Mode() == Modes::UInt) {
 				int i = 0;
-				std::from_chars(CurrentTextDisplay.data(), CurrentTextDisplay.data() + CurrentTextDisplay.size(), i);
+				std::from_chars(CurrentTextRaw.data(), CurrentTextRaw.data() + CurrentTextRaw.size(), i);
 				i += me->Delta > 0 ? ScrollDelta() : -ScrollDelta();
 				if (Mode() == Modes::UInt) {
 					i = std::max(0, i);
@@ -431,7 +431,7 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget*
 			}
 			else if (Mode() == Modes::Double || Mode() == Modes::UDouble) {
 				double i = 0;
-				std::from_chars(CurrentTextDisplay.data(), CurrentTextDisplay.data() + CurrentTextDisplay.size(), i);
+				std::from_chars(CurrentTextRaw.data(), CurrentTextRaw.data() + CurrentTextRaw.size(), i);
 				i += me->Delta > 0 ? ScrollDelta() : -ScrollDelta();
 				if (Mode() == Modes::UDouble) {
 					i = std::max(0.0, i);

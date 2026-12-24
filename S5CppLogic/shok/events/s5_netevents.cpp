@@ -98,6 +98,13 @@ EGL::CNetEvent2PlayerIDsAndInteger::CNetEvent2PlayerIDsAndInteger(shok::NetEvent
 	Value = v;
 }
 
+EGL::CNetEventPlayerIDGoodTypeAndInteger::CNetEventPlayerIDGoodTypeAndInteger(shok::NetEventIds id, shok::PlayerId p, shok::ResourceType rt, int v) : CNetEventPlayerID(id, p), GoodType(rt), Value(v) {
+	SetVT(vtp);
+}
+
+EGL::CNetEventPlayerIDGoodTypeAndInteger::CNetEventPlayerIDGoodTypeAndInteger(shok::FeedbackEventIds id, shok::PlayerId p, shok::ResourceType rt, int v) : CNetEventPlayerID(id, p), GoodType(rt), Value(v) {
+	SetVT(vtp);
+}
 
 
 GGL::CNetEventExtractResource::CNetEventExtractResource(shok::NetEventIds id, shok::EntityId ent, shok::ResourceType resty, const shok::Position& pos) : BB::CEvent(id)

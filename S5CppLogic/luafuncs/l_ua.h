@@ -65,6 +65,8 @@ namespace CppLogic::UA {
 		float AutoRotateFormation = -1;
 		float LastRotation = 0;
 
+		static constexpr double FleeingRange = 800.0;
+
 		std::minstd_rand RNG;
 
 		static std::vector<UACannonBuilderAbilityData> CannonBuilderAbilityData;

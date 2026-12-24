@@ -231,6 +231,10 @@ void GGlue::CDamageClassesPropsMgr::ResetDamageClasses()
 	Load(reinterpret_cast<const char*>(0x7886fc));
 }
 
+GGL::CDamageClassProps*& GGlue::CDamageClassesPropsMgr::GetRef(shok::DamageClassId id) {
+	return Logic.DamageClassList.at(static_cast<int>(id));
+}
+
 GGL::CDamageClassProps* CppLogic::GetDamageClass(shok::DamageClassId id)
 {
 	return (*Framework::CMain::GlobalObj)->GluePropsManager->DamageClassesPropsManager->Logic.Get(id);

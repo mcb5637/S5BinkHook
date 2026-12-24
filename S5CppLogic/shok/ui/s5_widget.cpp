@@ -74,6 +74,12 @@ const char* EGUIX::CSingleStringHandler::GetString()
     return sinstringhand_getstr(this);
 }
 
+std::string_view EGUIX::CSingleStringHandler::GetStringView() const {
+	if (RawString.size() == 0)
+		return StringTableKey;
+	return RawString;
+}
+
 shok::ClassId __stdcall EGUIX::CWidgetStringHelper::GetClassIdentifier() const
 {
     return Identifier;
@@ -140,17 +146,37 @@ void EGUIX::CButtonHelper::HookShortcutSignExtend()
     *reinterpret_cast<byte*>(0x55A62B) = 0xB6; // movsx to movzx (sign-extend to zero-extend) (middle part of 3 byte opcode)
 }
 
-shok::Keys extractKey(char c) {
+shok::Keys EGUIX::CButtonHelper::ExtractKey(char c) {
     return static_cast<shok::Keys>(static_cast<unsigned int>(static_cast<unsigned char>(c)));
 }
-shok::Keys extractModifiers(char c) {
+
+shok::Keys EGUIX::CButtonHelper::ExtractModifiers(char c) {
     return static_cast<shok::Keys>(static_cast<unsigned int>(static_cast<unsigned char>(c)) << 16) & (shok::Keys::ModifierAlt | shok::Keys::ModifierControl | shok::Keys::ModifierShift);
 }
-bool __stdcall buttohelp_shortcutcomparison(EGUIX::CButtonHelper* th, BB::CEvent* ev, EGUIX::CBaseWidget* wid) {
+
+void EGUIX::CButtonHelper::SetEncodedShortcut(shok::Keys key, shok::Keys modifier, shok::Keys ignoreModifiers, bool shortCutWhenHighlighted) {
+	std::array<char, 4> buff{};
+	buff[0] = EncodeKey(key);
+	buff[1] = EncodeModifier(modifier);
+	buff[2] = EncodeModifier(ignoreModifiers);
+	buff[3] = shortCutWhenHighlighted ? 5 : 1;
+	ShortCutString.RawString = std::string_view(buff.data(), buff.size());
+	ShortCutString.StringTableKey = "";
+}
+
+char EGUIX::CButtonHelper::EncodeKey(shok::Keys k) {
+	return static_cast<char>(static_cast<unsigned char>(static_cast<unsigned int>(k)));
+}
+
+char EGUIX::CButtonHelper::EncodeModifier(shok::Keys k) {
+	return static_cast<char>(static_cast<unsigned char>(static_cast<unsigned int>(k) >> 16));
+}
+
+bool __stdcall EGUIX::CButtonHelper::ShortcutCmpOverride(EGUIX::CButtonHelper* th, BB::CEvent* ev, EGUIX::CBaseWidget* wid) {
     if (th->CurrentState == 3 || th->CurrentState == 2)
         return false;
-    const char* keystr = th->ShortCutString.GetString();
-    if (!keystr)
+    auto keystr = th->ShortCutString.GetStringView();
+    if (keystr.empty())
         return false;
 
     shok::Keys key = shok::Keys::None;
@@ -158,14 +184,14 @@ bool __stdcall buttohelp_shortcutcomparison(EGUIX::CButtonHelper* th, BB::CEvent
     shok::Keys ignoremodif = shok::Keys::None;
     bool mayscin4 = false;
 
-    size_t len = strnlen(keystr, 10);
+    size_t len = keystr.size();
     if (len == 1) {
-        key = extractKey(keystr[0]);
+        key = ExtractKey(keystr[0]);
     }
     else if (len == 4) {
-        key = extractKey(keystr[0]);
-        modif = extractModifiers(keystr[1]);
-        ignoremodif = extractModifiers(keystr[2]);
+        key = ExtractKey(keystr[0]);
+        modif = ExtractModifiers(keystr[1]);
+        ignoremodif = ExtractModifiers(keystr[2]);
         mayscin4 = keystr[3] > 2;
     }
     else {
@@ -174,8 +200,8 @@ bool __stdcall buttohelp_shortcutcomparison(EGUIX::CButtonHelper* th, BB::CEvent
     if (th->CurrentState == 4 && !mayscin4)
         return false;
 
-    auto* kev = dynamic_cast<BB::CKeyEvent*>(ev);
-    if (!kev)
+    auto* kev = BB::IdentifierCast<BB::CKeyEvent>(ev);
+    if (kev == nullptr)
         return false;
 
     if ((kev->KeyData & (~ignoremodif)) == (key | modif)) {
@@ -185,13 +211,14 @@ bool __stdcall buttohelp_shortcutcomparison(EGUIX::CButtonHelper* th, BB::CEvent
 
     return false;
 }
-void __declspec(naked) buttohelp_shortcutcomparisonasm() {
+
+void NAKED_DEF EGUIX::CButtonHelper::ShortcutCmpOverrideAsm() {
     __asm {
 
         push[ebp + 0x10];
         push[ebp + 0xC]; // for some reason, the same event is in 2 arguments...
         push esi;
-        call buttohelp_shortcutcomparison;
+        call EGUIX::CButtonHelper::ShortcutCmpOverride;
 
 
         push 0x55A64A;
@@ -199,14 +226,14 @@ void __declspec(naked) buttohelp_shortcutcomparisonasm() {
     };
 }
 
-bool shortcutcmo_hooked = false;
 void EGUIX::CButtonHelper::HookShortcutComparison()
 {
+	static bool shortcutcmo_hooked = false;
     if (shortcutcmo_hooked)
         return;
     shortcutcmo_hooked = true;
     CppLogic::Hooks::SaveVirtualProtect vp{ reinterpret_cast<void*>(0x55A597), 0x30 };
-    CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x55A597), &buttohelp_shortcutcomparisonasm, reinterpret_cast<void*>(0x55A5A5));
+    CppLogic::Hooks::WriteJump(reinterpret_cast<void*>(0x55A597), &CButtonHelper::ShortcutCmpOverrideAsm, reinterpret_cast<void*>(0x55A5A5));
 }
 
 shok::ClassId __stdcall EGUIX::CToolTipHelper::GetClassIdentifier() const
@@ -879,6 +906,36 @@ static inline EGUIX::CMaterial* (__thiscall* const onscreeninforender_getrefresi
 EGUIX::CMaterial* GGUI::OnScreenInfoRenderer::GetRefinerResourceIcon(shok::ResourceType rt)
 {
     return onscreeninforender_getrefresicon(this, rt);
+}
+
+const char* GGUI::OnScreenInfoRenderer::GetResourceNameKey(shok::ResourceType rt) {
+
+	switch (rt) {
+		case shok::ResourceType::Gold:
+		case shok::ResourceType::GoldRaw:
+			return "InGameMessages/GUI_NameMoney";
+		case shok::ResourceType::Stone:
+		case shok::ResourceType::StoneRaw:
+			return "InGameMessages/GUI_NameStone";
+		case shok::ResourceType::Iron:
+		case shok::ResourceType::IronRaw:
+			return "InGameMessages/GUI_NameIron";
+		case shok::ResourceType::Sulfur:
+		case shok::ResourceType::SulfurRaw:
+			return "InGameMessages/GUI_NameSulfur";
+		case shok::ResourceType::Clay:
+		case shok::ResourceType::ClayRaw:
+			return "InGameMessages/GUI_NameClay";
+		case shok::ResourceType::Wood:
+		case shok::ResourceType::WoodRaw:
+			return "InGameMessages/GUI_NameWood";
+		case shok::ResourceType::Faith:
+			return "InGameMessages/GUI_NameFaith";
+		case shok::ResourceType::WeatherEnergy:
+			return "InGameMessages/GUI_NameWeatherEnergy";
+		default:
+			return "InGameMessages/GUI_NameSilver";
+	}
 }
 
 static inline void(__thiscall* const showresfloatie)(GGUI::C3DOnScreenInformationCustomWidget* th, shok::EntityId eid, int am) = reinterpret_cast<void(__thiscall*)(GGUI::C3DOnScreenInformationCustomWidget*, shok::EntityId, int)>(0x536361);

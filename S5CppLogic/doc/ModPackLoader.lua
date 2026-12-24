@@ -2,6 +2,11 @@
 ---@type ModPack
 ModLoader.YourModName = {
 	Manifest = {}, -- see ModLoader.lua
+	-- modpack settings will find their way into here. (prefill for ease of use, will be overriden)
+	-- if the setting has only true/false options, the value will be a boolean, a string otherwise
+	Settings = {
+		CoolSetting = "foo",
+	},
 }
 
 ---gets called on loading your ModPack.

@@ -190,6 +190,18 @@ namespace EGL {
 		static inline constexpr int vtp = 0x7705DC;
 		static constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x82DAE6F6);
 	};
+
+	class CNetEventPlayerIDGoodTypeAndInteger : public EGL::CNetEventPlayerID {
+	public:
+		shok::ResourceType GoodType;
+		int Value;
+
+		CNetEventPlayerIDGoodTypeAndInteger(shok::NetEventIds id, shok::PlayerId p, shok::ResourceType rt, int v);
+		CNetEventPlayerIDGoodTypeAndInteger(shok::FeedbackEventIds id, shok::PlayerId p, shok::ResourceType rt, int v);
+
+		static inline constexpr int vtp = 0x76dd70;
+		static constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x3eebadf6);
+	};
 }
 
 namespace GGL {

@@ -384,6 +384,7 @@ void InitGame() {
 	GGUI::CManager::DisableSelectionLimit(true);
 	GGL::ExperienceClass::HookFixSeriData();
 	RWE::HookFixEngine();
+	EGL::CFlyingEffect::HookFixStorage();
 }
 
 double Version = 0.0;

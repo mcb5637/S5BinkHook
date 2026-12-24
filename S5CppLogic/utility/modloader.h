@@ -405,6 +405,7 @@ namespace CppLogic::ModLoader {
 		static int GetTechnologyMem(luaext::State l);
 		static int GetEffectTypeMem(luaext::State l);
 		static int GetFeedbackEventMem(luaext::State l);
+		static int GetDamageClassMem(luaext::State l);
 		static int SetMaxPlayers(luaext::State L);
 		static int GetMaxPlayers(luaext::State L);
 		static void EntityTypeRefreshPostModify(shok::EntityTypeId id);
@@ -431,6 +432,7 @@ namespace CppLogic::ModLoader {
 				luaext::FuncReference::GetRef<GetTechnologyMem>("GetTechnologyMem"),
 				luaext::FuncReference::GetRef<GetEffectTypeMem>("GetEffectTypeMem"),
 				luaext::FuncReference::GetRef<GetFeedbackEventMem>("GetFeedbackEventMem"),
+				luaext::FuncReference::GetRef<GetDamageClassMem>("GetDamageClassMem"),
 				luaext::FuncReference::GetRef<SetMaxPlayers>("SetMaxPlayers"),
 				luaext::FuncReference::GetRef<GetMaxPlayers>("GetMaxPlayers"),
 				luaext::FuncReference::GetRef<EntityTypeRefreshPostModify>("EntityTypeRefreshPostModify"),
@@ -488,7 +490,7 @@ namespace CppLogic::ModLoader {
 		std::vector<std::string> Required, Incompatible, Override;
 		std::vector<Setting> Settings;
 		bool DataMod = false, ScriptMod = false, MainmenuMod = false, KeepArchive = false;
-		bool UserRequestable = false, ScriptLib = false;
+		bool UserRequestable = false, ScriptLib = false, DescriptionUseSTT = false;
 
 		static const BB::SerializationData SerializationData[];
 		static const BB::SerializationData SerializationDataEx[];

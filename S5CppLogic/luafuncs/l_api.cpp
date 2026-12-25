@@ -780,6 +780,12 @@ namespace CppLogic::API {
 			return rpl->ReplayHandler->PlaybackStore != nullptr;
 		}
 
+		bool IsReplayDone() {
+			auto* rpm = *ECore::CReplaySystem::GlobalObj;
+			auto* rpl = rpm->Get(0);
+			return !rpl->IsPlaybackRunning();
+		}
+
 		int GetReplayMapData(luaext::State L) {
 			auto n = L.CheckStringView(1);
 			auto* m = *Framework::CMain::GlobalObj;
@@ -876,6 +882,7 @@ namespace CppLogic::API {
 			luaext::FuncReference::GetRef<ListReplays>("ListReplays"),
 			luaext::FuncReference::GetRef<StartReplay>("StartReplay"),
 			luaext::FuncReference::GetRef<IsReplayRunning>("IsReplayRunning"),
+			luaext::FuncReference::GetRef<IsReplayDone>("IsReplayDone"),
 			luaext::FuncReference::GetRef<GetReplayMapData>("GetReplayMapData"),
 #ifdef DEBUG_FUNCS
 			luaext::FuncReference::GetRef<DebugDumpReplay>("DebugDumpReplay"),

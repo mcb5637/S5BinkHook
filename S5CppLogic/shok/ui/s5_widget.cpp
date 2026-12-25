@@ -75,8 +75,12 @@ const char* EGUIX::CSingleStringHandler::GetString()
 }
 
 std::string_view EGUIX::CSingleStringHandler::GetStringView() const {
-	if (RawString.size() == 0)
-		return StringTableKey;
+	if (RawString.size() == 0) {
+		const auto* stt = BB::StringTableText::GetStringTableText(StringTableKey.c_str());
+		if (stt == nullptr)
+			return "";
+		return stt;
+	}
 	return RawString;
 }
 

@@ -639,6 +639,11 @@ namespace Framework {
 
 			// make replay file path 518a8d static (const char* unused_mapname, SUserPaths*, 1 int)->const char*
 
+			// 407419 GetLogFolder
+			// 40742d GetMiniDumpFolder
+
+			// 51898d DeleteOldReplayFiles
+
 			const char* FormatReplayPath(const char* name);
 		}*UserPaths;
 		GDB::CList GDB; // 227
@@ -669,6 +674,8 @@ namespace Framework {
 
 		// 407441 WNDPROC
 		// 7ffca4 bool window is active
+
+		// 51878c RemoveOldestFiles static __cdecl(const char* pattern, size_t targetNumberOfFiles, const char* folder)
 
 		// 40b528 init sound default values
 		struct SoundConfig {

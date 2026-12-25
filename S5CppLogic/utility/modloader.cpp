@@ -234,16 +234,20 @@ void CppLogic::ModLoader::ModLoader::RemoveLib(luaext::State L)
 	L.SetTableRaw(-3);
 	L.Pop(1);
 }
-void CppLogic::ModLoader::ModLoader::PreSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name)
-{
-	GUIDLength = mapdata->MapGUID.size();
-	mapdata->MapGUID.append(ModPackList);
+void CppLogic::ModLoader::ModLoader::PreSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name) {
+	std::string_view guid = mapdata->MapGUID;
+	if (guid.find(';') != std::string_view::npos) {
+		GUIDLength = std::string_view::npos;
+	}
+	else {
+		GUIDLength = mapdata->MapGUID.size();
+		mapdata->MapGUID.append(ModPackList);
+	}
 }
 void CppLogic::ModLoader::ModLoader::PostSave(const char* path, GGL::CGLGameLogic* gl, GS3DTools::CMapData* mapdata, const char* name)
 {
-	mapdata->MapGUID.resize(GUIDLength);
-
-
+	if (GUIDLength != std::string_view::npos)
+		mapdata->MapGUID.resize(GUIDLength);
 }
 
 template<>

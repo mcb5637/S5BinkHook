@@ -41,12 +41,12 @@ namespace ECore {
 			// is eof 5478bc
 		};
 
-		Storage* PlaybackStore = nullptr; // used for playing replay, also loading from save? (memory stream)
-		Storage* SavegameStore = nullptr; // stored to replay file in savegame (memory stream)
-		Storage* FileOutputStore = nullptr; // to write out replay file (file stream)
+		Storage* PlaybackStore = nullptr; // used for playing replay, also loading from save? (memory stream), pointing at CReplayMgr::MemoryStream
+		Storage* SavegameStore = nullptr; // stored to replay file in savegame (memory stream), points to MemoryStream
+		Storage* FileOutputStore = nullptr; // to write out replay file (file stream), points to FileStream
 		BB::IPostEvent* CheckSumCalc = nullptr; //4 Framework::CCheckSumCalculator
-		BB::CMemoryStream* MemoryStream = nullptr;
-		BB::CFileStream* FileStream = nullptr;
+		BB::CMemoryStream* MemoryStream = nullptr; // for savegame
+		BB::CFileStream* FileStream = nullptr; // for output
 		BB::CBinarySerializer* Serializer = nullptr; //7 of CReplayMgr
 		bool IsPlaybackActive = false;
 		PADDINGI(2);
@@ -60,6 +60,7 @@ namespace ECore {
 		// 5475b0 load savegame events (tick)
 		// 54732a update
 		// 547629 is playback running (active & !eof)
+		// 546ec5 dtor
 
 		static inline auto* const EventSeriData = reinterpret_cast<const BB::SerializationData*(__stdcall*)()>(0x547784);
 	};
@@ -72,7 +73,7 @@ namespace ECore {
 		virtual bool __stdcall Read(const char* file, GS3DTools::CMapData* mapdata) = 0;
 		virtual void __stdcall SetIsPlaybackActive() = 0;
 		virtual void __stdcall WriteSavegame(const char* file) = 0;
-		virtual void __stdcall InitMapOrSavegame(Framework::CMain* main, GS3DTools::CGUIReplaySystem* replaySys, const char* filePath, int tick) = 0;
+		virtual CReplayHandler* __stdcall InitMapOrSavegame(Framework::CMain* main, GS3DTools::CGUIReplaySystem* replaySys, const char* filePath, int tick) = 0;
 		virtual void __stdcall Update() = 0;
 		virtual CReplayHandler* __stdcall GetReplayHandler() = 0;
 		virtual bool __stdcall IsPlaybackRunning() = 0;
@@ -82,11 +83,14 @@ namespace ECore {
 	public:
 		CReplayHandler* ReplayHandler = nullptr; // probably unique ptr
 		PADDINGI(1);
-		BB::CMemoryStream* MemoryStream = nullptr; // probably unique ptr
+		BB::CMemoryStream* MemoryStream = nullptr; // probably unique ptr, currently replaying file
 		BB::CBinarySerializer* Serializer = nullptr;
 
 		static inline constexpr int vtp = 0x77F2D0;
 		// 5471A4 ctor
+		// 547229 dtor
+
+		void CleanupAfterReplay();
 	};
 	static_assert(sizeof(CReplayMgr) == 5 * 4);
 

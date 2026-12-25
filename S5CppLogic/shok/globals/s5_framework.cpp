@@ -239,6 +239,14 @@ void GDB::CList::RemoveKey(const std::string& k)
     }
 }
 
+void ECore::CReplayMgr::CleanupAfterReplay() {
+	delete ReplayHandler->PlaybackStore;
+	ReplayHandler->PlaybackStore = nullptr;
+	delete MemoryStream;
+	MemoryStream = nullptr;
+	ReplayHandler->IsPlaybackActive = false;
+}
+
 inline void(__thiscall* const timemng_setfixedupdate)(CTimeManager* th, double t) = reinterpret_cast<void(__thiscall*)(CTimeManager*, double)>(0x406D5E);
 void CTimeManager::SetFixedUpdateTime(double t)
 {
@@ -513,6 +521,7 @@ void __thiscall Framework::CMain::CheckToDoOverride()
     {
     case NextMode::StartMapSP:
     	Data.ReplayToLoad = "";
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         cmain_startmapsp(this);
         break;
     case NextMode::ToMainMenu:
@@ -521,18 +530,22 @@ void __thiscall Framework::CMain::CheckToDoOverride()
         break;
     case NextMode::LoadSaveSP:
     	Data.ReplayToLoad = "";
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         cmain_loadsave(this);
         break;
     case NextMode::StartMapMP:
     	Data.ReplayToLoad = "";
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         cmain_startmapmp(this);
         break;
     case NextMode::RestartMapSP:
     	Data.ReplayToLoad = "";
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         cmain_gotomainmenu(this);
         cmain_startmapsp(this);
         break;
     case NextMode::LeaveGame:
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         PostQuitMessage(0);
         break;
     case NextMode::NoChange:
@@ -540,7 +553,9 @@ void __thiscall Framework::CMain::CheckToDoOverride()
             MainmenuUpdate();
         return;
 	case NextMode::LoadReplay:
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
     	cmain_loadreplay(this);
+    	Data.ReplayToLoad = "";
 		break;
 	}
     ToDo = NextMode::NoChange;

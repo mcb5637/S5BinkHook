@@ -1426,6 +1426,10 @@ function CppLogic.API.StartReplay(filename) end
 --- @return boolean
 function CppLogic.API.IsReplayRunning() end
 
+--- gets, if a replay is finished
+--- @return boolean
+function CppLogic.API.IsReplayDone() end
+
 --- gets the map data of a replay
 --- @param filename string including extension
 --- @return string mapName

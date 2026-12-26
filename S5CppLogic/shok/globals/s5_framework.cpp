@@ -556,6 +556,8 @@ void __thiscall Framework::CMain::CheckToDoOverride()
     	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
     	cmain_loadreplay(this);
     	Data.ReplayToLoad = "";
+    	GGUI::CManager::GlobalObj()->HackPostEvent();
+    	GGUI::CManager::PostEventCallback2 = [](BB::CEvent*){ return true; };
 		break;
 	}
     ToDo = NextMode::NoChange;

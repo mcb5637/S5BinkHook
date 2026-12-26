@@ -756,10 +756,24 @@ namespace CppLogic::API {
 			L.NewTable();
 			auto* m = *Framework::CMain::GlobalObj;
 			int i = 1;
-			for (const auto& f : std::filesystem::directory_iterator{m->UserPaths->Temp_Replays.c_str()}) {
-				L.Push(f.path().filename().string());
+			std::filesystem::path path{m->UserPaths->Temp_Replays.c_str()};
+			auto add = [&](const std::filesystem::directory_entry& f) {
+				if (!f.is_regular_file())
+					return;
+				L.Push(f.path().lexically_relative(path).string());
 				L.SetTableRaw(-2, i++);
+			};
+
+			for (const auto& f : std::filesystem::directory_iterator{path}) {
+				add(f);
 			}
+			auto path2 = path / "permanent";
+			try {
+				for (const auto& f : std::filesystem::directory_iterator{path2}) {
+					add(f);
+				}
+			}
+			catch (const std::filesystem::filesystem_error&) {} // folder doesnt exist
 			return 1;
 		}
 

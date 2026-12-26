@@ -322,6 +322,7 @@ int Cleanup(luaext::State L) {
 	CppLogic::Tech::Cleanup(L);
 	CppLogic::UI::Cleanup(L);
 	CppLogic::API::Cleanup(L);
+	GGUI::CManager::PostEventCallback2 = nullptr;
 	return 0;
 }
 

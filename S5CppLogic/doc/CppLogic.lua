@@ -1438,6 +1438,12 @@ function CppLogic.API.IsReplayDone() end
 --- @return string mapGUID
 function CppLogic.API.GetReplayMapData(filename) end
 
+--- renames a replay
+--- @param filename string including extension
+--- @param newName string new filename wothout extension
+--- @return string newFilename
+function CppLogic.API.RenameReplay(filename, newName) end
+
 --- deals damage to a target.
 --- calls respective hurt entity trigger.
 --- @param target number entity to be damaged

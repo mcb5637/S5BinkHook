@@ -815,6 +815,16 @@ namespace CppLogic::API {
 			return 4;
 		}
 
+		std::string RenameReplay(std::string_view file, std::string_view name) {
+			auto* m = *Framework::CMain::GlobalObj;
+			std::filesystem::path p{m->UserPaths->FormatReplayPath(file.data())};
+			std::filesystem::path p2 = p;
+			p2.replace_filename(std::format("{}.prpl", name));
+			std::filesystem::rename(p, p2);
+			std::filesystem::path rplFolder{m->UserPaths->Temp_Replays.c_str()};
+			return p2.lexically_relative(rplFolder).string();
+		}
+
 #if DEBUG_FUNCS
 		void DebugDumpReplay(std::string_view n) {
 			auto* m = *Framework::CMain::GlobalObj;
@@ -895,6 +905,7 @@ namespace CppLogic::API {
 			luaext::FuncReference::GetRef<IsReplayRunning>("IsReplayRunning"),
 			luaext::FuncReference::GetRef<IsReplayDone>("IsReplayDone"),
 			luaext::FuncReference::GetRef<GetReplayMapData>("GetReplayMapData"),
+			luaext::FuncReference::GetRef<RenameReplay>("RenameReplay"),
 #ifdef DEBUG_FUNCS
 			luaext::FuncReference::GetRef<DebugDumpReplay>("DebugDumpReplay"),
 			luaext::FuncReference::GetRef<WriteTriggers>("WriteTriggers"),

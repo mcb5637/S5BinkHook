@@ -39,6 +39,9 @@ namespace ECore {
 			// read next event 5478c6 ()
 			// write event 547825 (BB::CEvent*)
 			// is eof 5478bc
+
+			void* operator new(size_t s);
+			void operator delete(void* p);
 		};
 
 		Storage* PlaybackStore = nullptr; // used for playing replay, also loading from save? (memory stream), pointing at CReplayMgr::MemoryStream

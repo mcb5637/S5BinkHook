@@ -239,12 +239,24 @@ void GDB::CList::RemoveKey(const std::string& k)
     }
 }
 
+void* ECore::CReplayHandler::Storage::operator new(size_t s) {
+	return shok::New(s);
+}
+
+void ECore::CReplayHandler::Storage::operator delete(void* p) {
+	shok::Free(p);
+}
+
 void ECore::CReplayMgr::CleanupAfterReplay() {
 	delete ReplayHandler->PlaybackStore;
 	ReplayHandler->PlaybackStore = nullptr;
 	delete MemoryStream;
 	MemoryStream = nullptr;
 	ReplayHandler->IsPlaybackActive = false;
+	delete ReplayHandler->FileOutputStore;
+	ReplayHandler->FileOutputStore = nullptr;
+	delete ReplayHandler->FileStream;
+	ReplayHandler->FileStream = nullptr;
 }
 
 inline void(__thiscall* const timemng_setfixedupdate)(CTimeManager* th, double t) = reinterpret_cast<void(__thiscall*)(CTimeManager*, double)>(0x406D5E);
@@ -526,6 +538,7 @@ void __thiscall Framework::CMain::CheckToDoOverride()
         break;
     case NextMode::ToMainMenu:
     	Data.ReplayToLoad = "";
+    	(*ECore::CReplaySystem::GlobalObj)->Get(0)->CleanupAfterReplay();
         cmain_gotomainmenu(this);
         break;
     case NextMode::LoadSaveSP:

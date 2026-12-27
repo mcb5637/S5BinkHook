@@ -760,20 +760,17 @@ namespace CppLogic::API {
 			auto add = [&](const std::filesystem::directory_entry& f) {
 				if (!f.is_regular_file())
 					return;
-				L.Push(f.path().lexically_relative(path).string());
-				L.SetTableRaw(-2, i++);
+				auto& p = f.path();
+				auto ext = p.extension();
+				if (ext == ".rpl" || ext == ".prpl") {
+					L.Push(p.lexically_relative(path).string());
+					L.SetTableRaw(-2, i++);
+				}
 			};
 
 			for (const auto& f : std::filesystem::directory_iterator{path}) {
 				add(f);
 			}
-			auto path2 = path / "permanent";
-			try {
-				for (const auto& f : std::filesystem::directory_iterator{path2}) {
-					add(f);
-				}
-			}
-			catch (const std::filesystem::filesystem_error&) {} // folder doesnt exist
 			return 1;
 		}
 

@@ -22,6 +22,7 @@
 #include <utility/LuaEventInterface.h>
 #include <utility/WinAPIUtil.h>
 #include <mod/ModBehavior.h>
+#include <mod/ModEvent.h>
 #include <utility/savegame_extra.h>
 
 namespace CppLogic::UI {
@@ -1629,12 +1630,15 @@ namespace CppLogic::UI {
 
 		int InitNetHandlers(luaext::State L) {
 			auto* gl = *GGL::CGLGameLogic::GlobalObj;
+			if (gl->NetEventHandlers.find(shok::NetEventIds::CppL_LightningStrike_Activate) != gl->NetEventHandlers.end())
+				return 0;
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_LightningStrike_Activate>(Mod::LightningStrikeAbility::NetEventLightningStrike);
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_ResDoodadRefill_Activate>(Mod::ResDoodadRefillBehavior::NetEventRefillResDoodad);
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_ShieldCover_Activate>(Mod::ShieldCoverAbility::NetEventShieldCover);
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_Resurrect_Activate>(Mod::ResurrectAbility::NetEventResurrect);
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_BombardmentActivate>(Mod::BombardmentAbility::NetEventBombard);
 			gl->CreateNetEventHandler<shok::NetEventIds::CppL_BombComboCannonActivate>(Mod::ReloadableCannonBuilderAbility::NetEventBombComboCannon);
+			gl->CreateNetEventHandler<shok::NetEventIds::CppL_SyncLuaCall>(Mod::Event::SerializedLuaEvent::NetEventSyncCall);
 			return 0;
 		}
 	} // namespace
@@ -2005,6 +2009,15 @@ namespace CppLogic::UI {
 			return 0;
 		}
 
+		int CommandSyncLuaCall(luaext::State L) {
+			BB::CMemoryStream s{};
+			Serializer::AdvLuaStateSerializer<true> ls{ s, L.GetState() };
+			ls.SerializeStack();
+			Mod::Event::SerializedLuaEvent ev{shok::NetEventIds::CppL_SyncLuaCall, std::string{s.GetData()}};
+			GGUI::CManager::PostEventFromUI(&ev);
+			return 0;
+		}
+
 		constexpr std::array Commands{
 			// move, patrol
 			luaext::FuncReference::GetRef<LuaEventInterface::NetEvent<EGL::CNetEvent2Entities, shok::NetEventIds::Entity_AttackEntity,
@@ -2090,6 +2103,7 @@ namespace CppLogic::UI {
 			luaext::FuncReference::GetRef<CommandPatrol>("Entity_Patrol"),
 			luaext::FuncReference::GetRef<CommandDonateResources>("Player_DonateResources"),
 			luaext::FuncReference::GetRef<LuaEventInterface::NetEvent<BB::CEvent, shok::NetEventIds::Escape>>("Game_Escape"),
+			luaext::FuncReference::GetRef<CommandSyncLuaCall>("Script_SyncLuaCall"),
 		};
 	} // namespace
 

@@ -1383,6 +1383,7 @@ namespace shok {
 		CppLogicEvent_TrainingComplete, // EGL::CEvent2Entities
 		CppLogicEvent_CalculateAttractionUsage, // GGL::CEventPlayerIDInteger
 		CppLogicEvent_CalculateAttractionLimit, // GGL::CEventPlayerIDInteger
+		CppLogicEvent_SyncLuaCall, //CppLogic::Mod::Event::SerializedLuaEvent
 	};
 
 	enum class InputEventIds : int {

@@ -479,6 +479,7 @@ namespace shok {
 		CppL_Resurrect_Activate, //EGL::CNetEvent2Entities
 		CppL_BombardmentActivate, //EGL::CNetEventEntityAndPos
 		CppL_BombComboCannonActivate, //EGL::CNetEventEntityAndPos
+		CppL_SyncLuaCall, //CppLogic::Mod::Event::SerializedLuaEvent
 	};
 
 	enum class FeedbackEventIds : int {

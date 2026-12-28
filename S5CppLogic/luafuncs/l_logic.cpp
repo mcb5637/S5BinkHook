@@ -29,6 +29,7 @@
 #include <utility/modloader.h>
 #include <mod/ModFilesystem.h>
 #include <mod/ModGUIState.h>
+#include <mod/ModEvent.h>
 
 namespace CppLogic::Logic {
 	namespace {
@@ -1356,6 +1357,15 @@ namespace CppLogic::Logic {
 				throw lua::LuaException("not in trigger");
 			ev->Data = amount;
 		}
+
+		int LuaEventGetData(luaext::State L) {
+			L.SetTop(0);
+			auto* ev = BB::IdentifierCast<Mod::Event::SerializedLuaEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			IO::StringViewReadStream s{ ev->Data };
+			Serializer::AdvLuaStateSerializer<true> ls{ s, L.GetState() };
+			ls.DeserializeStack();
+			return L.GetTop();
+		}
 	} // namespace
 
 	struct LogicModel {
@@ -1863,6 +1873,7 @@ namespace CppLogic::Logic {
 		luaext::FuncReference::GetRef<EnableAttractionTriggers>("EnableAttractionTriggers"),
 		luaext::FuncReference::GetRef<AttractionTriggerGetData>("AttractionTriggerGetData"),
 		luaext::FuncReference::GetRef<AttractionTriggerSetData>("AttractionTriggerSetData"),
+		luaext::FuncReference::GetRef<LuaEventGetData>("LuaEventGetData"),
 	};
 
 	constexpr std::array UICmd{
@@ -1948,6 +1959,9 @@ namespace CppLogic::Logic {
 			L.SetTableRaw(-3);
 			L.Push("CPPLOGIC_EVENT_CALCULATE_ATTRACTION_LIMIT");
 			L.Push(static_cast<int>(shok::EventIDs::CppLogicEvent_CalculateAttractionLimit));
+			L.SetTableRaw(-3);
+			L.Push("CPPLOGIC_EVENT_SYNC_LUA_CALL");
+			L.Push(static_cast<int>(shok::EventIDs::CppLogicEvent_SyncLuaCall));
 			L.SetTableRaw(-3);
 			L.Pop(1);
 		}

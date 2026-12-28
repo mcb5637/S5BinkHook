@@ -1098,6 +1098,10 @@ function CppLogic.Logic.AttractionTriggerGetData() end
 --- @param amount number
 function CppLogic.Logic.AttractionTriggerSetData(amount) end
 
+--- gets the serialized data of a Events.CPPLOGIC_EVENT_SYNC_LUA_CALL trigger
+---@return ... any
+function CppLogic.Logic.LuaEventGetData() end
+
 --- ui command callback.
 --- func parameters are (eventId, eventData, writeback).
 --- function can return true to skip further event execution.
@@ -4072,6 +4076,9 @@ function TerrainDecalAccess:SetPos(p) end
 ---@return TerrainDecalAccess
 function CppLogic.UI.CreateSelectionDecal(texture, pos, sizex, sizey) end
 
+---initializes net event handlers for cpplogic events
+function CppLogic.UI.InitNetHandlers() end
+
 ---gives a construct command
 ---@param id number|string
 ---@param tar number|string
@@ -4209,6 +4216,10 @@ function CppLogic.UI.Commands.Player_DonateResources(target_player, resType, am)
 
 ---sends escape event
 function CppLogic.UI.Commands.Game_Escape() end
+
+---sends a script event, firing a Events.CPPLOGIC_EVENT_SYNC_LUA_CALL trigger with exactly its parameters
+---replay save
+function CppLogic.UI.Commands.Script_SyncLuaCall(...) end
 
 --- loads an entitytype from a xml file (data/config/entities/typename.xml).
 --- the entitytype gets automatically removed/reloaded on leaving the map.

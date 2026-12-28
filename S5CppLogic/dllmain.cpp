@@ -55,6 +55,7 @@
 #include <mod/ModFilesystem.h>
 #include <mod/ModEffect.h>
 #include <mod/ModPlayers.h>
+#include <mod/ModEvent.h>
 
 struct CppLogicOptions {
 	bool DoNotLoad = false;
@@ -377,6 +378,7 @@ void InitGame() {
 	CppLogic::Mod::UI::RegisterClasses();
 	CppLogic::Mod::Config::RegisterClasses();
 	CppLogic::Mod::Effect::RegisterClasses();
+	CppLogic::Mod::Event::RegisterClasses();
 	EGUIX::CTextButtonWidget::HookFixTextRender();
 	if (!Options.DisableMapListFix)
 		Framework::CampagnInfo::HookLoad();

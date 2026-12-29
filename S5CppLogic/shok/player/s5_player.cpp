@@ -8,6 +8,7 @@
 #include <shok/ui/s5_widget.h>
 #include <utility/hooks.h>
 #include <mod/ModPlayers.h>
+#include <mod/ModEvent.h>
 #include <utility/savegame_extra.h>
 
 static inline int(__thiscall* const plattracthandlerGetAttLimit)(GGL::CPlayerAttractionHandler* th) = reinterpret_cast<int(__thiscall*)(GGL::CPlayerAttractionHandler*)>(0x4C216F);
@@ -157,7 +158,7 @@ int GGL::CPlayerAttractionHandler::GetAttractionUsageOfVector(const shok::Vector
 	return playerattractionhand_getusageofvect(this, &v);
 }
 static GGL::CEventGoodsTraded* __cdecl CastGoodsTradedEvent(BB::CEvent* ev) {
-	return BB::IdentifierCast<GGL::CEventGoodsTraded, BB::CEvent, CppLogic::Events::PaydayEvent>(ev);
+	return BB::IdentifierCast<GGL::CEventGoodsTraded, BB::CEvent, CppLogic::Mod::Event::PaydayEvent>(ev);
 }
 void (*GGL::CPlayerAttractionHandler::OnCheckPayDayCallback)(GGL::CPlayerAttractionHandler* th) = nullptr;
 bool HookCheckPayday_Hooked = false;
@@ -212,7 +213,7 @@ void __thiscall GGL::CPlayerAttractionHandler::CheckWorkerSpawnHook()
 		if (spawner == shok::EntityId::Invalid)
 			continue;
 		auto* sp = BB::IdentifierCast<GGL::CBuilding>(EGL::CGLEEntity::GetEntityByID(spawner));
-		CppLogic::Events::CanBuySettlerEvent ev{ shok::EventIDs::CppLogicEvent_CanBuySettler, spawner, d.Workplace, d.WorkerType,
+		CppLogic::Mod::Event::CanBuySettlerEvent ev{ shok::EventIDs::CppLogicEvent_CanBuySettler, spawner, d.Workplace, d.WorkerType,
 			AIPlayerFlag || (GetAttractionUsage() < GetAttractionLimit()), true, !IsMotivationLocked(), !sp->WorkerAlarmModeActive };
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 		if (ev.Motivation && ev.VCPop && ev.Alarm)
@@ -269,7 +270,7 @@ void GGL::CPlayerAttractionHandler::CheckPaydayOverride() {
 
 		if (OnCheckPayDayCallback)
 			OnCheckPayDayCallback(this);
-		CppLogic::Events::PaydayEvent ev{shok::EventIDs::CppLogicEvent_OnPayday, shok::ResourceType::Gold, shok::ResourceType::GoldRaw,
+		CppLogic::Mod::Event::PaydayEvent ev{shok::EventIDs::CppLogicEvent_OnPayday, shok::ResourceType::Gold, shok::ResourceType::GoldRaw,
 			tax, PlayerID, pay, moti
 		};
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
@@ -472,7 +473,7 @@ void GGL::PlayerTechManager::ForceResearch(shok::TechnologyId tech)
 
 void GGL::PlayerTechManager::AddExtendedTechProgress(shok::EntityId worker, shok::EntityId build, shok::TechnologyId tech, float amount) {
 	if (CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ResearchTriggers) {
-		CppLogic::Events::TechProgressEvent ev{
+		CppLogic::Mod::Event::TechProgressEvent ev{
 			shok::EventIDs::CppLogicEvent_ResearchProgress,
 			worker,
 			build,
@@ -523,7 +524,7 @@ void GGL::PlayerTechManager::StartResearchWithTrigger(shok::TechnologyId tech, s
 	StartResearch(tech, res);
 	if (!CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ResearchTriggers)
 		return;
-	CppLogic::Events::EntityAndTechEvent ev{shok::EventIDs::CppLogicEvent_StartResearch, res, tech, PlayerID};
+	CppLogic::Mod::Event::EntityAndTechEvent ev{shok::EventIDs::CppLogicEvent_StartResearch, res, tech, PlayerID};
 	(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 }
 void GGL::PlayerTechManager::TickOverride() {
@@ -534,7 +535,7 @@ void GGL::PlayerTechManager::TickOverride() {
 		auto& tech = TechnologyState[static_cast<int>(tid)];
 		auto am = prog;
 		if (CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ResearchTriggers) {
-			CppLogic::Events::TechProgressEvent ev{
+			CppLogic::Mod::Event::TechProgressEvent ev{
 				shok::EventIDs::CppLogicEvent_ResearchProgress,
 				shok::EntityId::Invalid,
 				tech.ResearcherId,
@@ -555,7 +556,7 @@ void GGL::PlayerTechManager::TickOverride() {
 }
 void GGL::PlayerTechManager::ResearchedCallbackOverride(GGL::CNetEventEventTechnologyPlayerIDAndEntityID* ev) {
 	if (CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ResearchTriggers) {
-		CppLogic::Events::EntityAndTechEvent e{
+		CppLogic::Mod::Event::EntityAndTechEvent e{
 			shok::EventIDs::LogicEvent_ResearchDone,
 			ev->EntityID,
 			ev->TechId,

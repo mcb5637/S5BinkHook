@@ -18,6 +18,7 @@
 #include <utility/hooks.h>
 #include <utility/EntityAddonData.h>
 #include <utility/savegame_extra.h>
+#include <mod/ModEvent.h>
 
 EGL::IEntityDisplay::modeldata EGL::IEntityDisplay::GetModelData() const
 {
@@ -1025,7 +1026,7 @@ float GGL::CConstructionSite::GetProgressPerTickOverride() const {
 		constructionFactor = 1.0f / constructionFactor;
 
 	if (CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ConstructionTriggers) {
-		CppLogic::Events::ConstructionProgressEvent ev{shok::EventIDs::CppLogicEvent_ConstructionProgress, EntityId, constructionFactor};
+		CppLogic::Mod::Event::ConstructionProgressEvent ev{shok::EventIDs::CppLogicEvent_ConstructionProgress, EntityId, constructionFactor};
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 		constructionFactor = ev.Progress;
 	}
@@ -1129,7 +1130,7 @@ void NAKED_DEF GGL::CBuilding::CancelResearchTriggerASM() {
 void __fastcall GGL::CBuilding::CancelResearchTrigger(CBuilding* th) {
 	if (!CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.ResearchTriggers)
 		return;
-	CppLogic::Events::EntityAndTechEvent ev{shok::EventIDs::CppLogicEvent_CancelResearch, th->EntityId, th->CurrentTechnology, th->PlayerId};
+	CppLogic::Mod::Event::EntityAndTechEvent ev{shok::EventIDs::CppLogicEvent_CancelResearch, th->EntityId, th->CurrentTechnology, th->PlayerId};
 	(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 }
 
@@ -1316,7 +1317,7 @@ void EGL::CGLEEntity::AdvancedHurtEntityBy(CGLEEntity* attacker, int damage, sho
 		return;
 	shok::PlayerId attackerPlayer = attacker ? attacker->PlayerId : attackerFallback;
 	if (attacker || CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.HurtEntityCallWithNoAttacker) {
-		CppLogic::Events::AdvHurtEvent ev{ shok::EventIDs::LogicEvent_HurtEntity, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), EntityId, damage, sourceInfo, attackerPlayer };
+		CppLogic::Mod::Event::AdvHurtEvent ev{ shok::EventIDs::LogicEvent_HurtEntity, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), EntityId, damage, sourceInfo, attackerPlayer };
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 		damage = ev.Damage;
 	}
@@ -1325,7 +1326,7 @@ void EGL::CGLEEntity::AdvancedHurtEntityBy(CGLEEntity* attacker, int damage, sho
 	if (attacker && !attacker->EventIsInvisible()) {
 		if (!EventIsWorker() || !(*CGLEGameLogic::GlobalObj)->Landscape->IsPosBlockedInMode(&Position, CGLELandscape::BlockingMode::Blocked)) {
 			if (!GGL::CPlayerStatus::ArePlayersFriendly(PlayerId, attacker->PlayerId)) {
-				CppLogic::Events::AdvHurtByEvent ev{ shok::EventIDs::OnAttackedBy, attacker->EntityId, damage, sourceInfo, attackerPlayer };
+				CppLogic::Mod::Event::AdvHurtByEvent ev{ shok::EventIDs::OnAttackedBy, attacker->EntityId, damage, sourceInfo, attackerPlayer };
 				FireEvent(&ev);
 			}
 		}
@@ -1397,7 +1398,7 @@ void EGL::CGLEEntity::AdvancedHurtEntityBy(CGLEEntity* attacker, int damage, sho
 					xpToAdd += firstToDie->GetEntityType()->LogicProps->ExperiencePoints;
 					GGL::CEventEntityIndex kev{ shok::EventIDs::CppL_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), static_cast<int>(attackerPlayer) };
 					firstToDie->FireEvent(&kev);
-					CppLogic::Events::AdvHurtEvent ev{ shok::EventIDs::CppLogicEvent_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), firstToDie->EntityId, damage, sourceInfo, attackerPlayer };
+					CppLogic::Mod::Event::AdvHurtEvent ev{ shok::EventIDs::CppLogicEvent_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), firstToDie->EntityId, damage, sourceInfo, attackerPlayer };
 					(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 
 					attackedLeader->DetachObservedEntity(shok::AttachmentType::LEADER_SOLDIER, firstToDie->EntityId, false);
@@ -1428,7 +1429,7 @@ void EGL::CGLEEntity::AdvancedHurtEntityBy(CGLEEntity* attacker, int damage, sho
 			xpToAdd += firstToDie->GetEntityType()->LogicProps->ExperiencePoints;
 			GGL::CEventEntityIndex kev{ shok::EventIDs::CppL_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), static_cast<int>(attackerPlayer) };
 			firstToDie->FireEvent(&kev);
-			CppLogic::Events::AdvHurtEvent ev{ shok::EventIDs::CppLogicEvent_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), firstToDie->EntityId, damage, sourceInfo, attackerPlayer };
+			CppLogic::Mod::Event::AdvHurtEvent ev{ shok::EventIDs::CppLogicEvent_OnEntityKilled, attacker ? attacker->EntityId : static_cast<shok::EntityId>(0), firstToDie->EntityId, damage, sourceInfo, attackerPlayer };
 			(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 			firstToDie->InvulnerabilityFlag = false;
 			firstToDie->Hurt(firstToDie->Health);

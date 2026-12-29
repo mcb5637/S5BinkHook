@@ -11,6 +11,7 @@
 #include <shok/globals/s5_classfactory.h>
 #include <shok/events/s5_netevents.h>
 #include <shok/globals/s5_entityiterators.h>
+#include <mod/ModEvent.h>
 #include <utility/TextRenderer.h>
 
 static inline void(__thiscall* const textset_load)(BB::CTextSet* th) = reinterpret_cast<void(__thiscall*)(BB::CTextSet*)>(0x723647);
@@ -284,7 +285,7 @@ bool __stdcall GGUI::C3DViewHandler::OnClickOnMap(C3DViewHandler *th, BB::CEvent
 		if (auto* me = BB::IdentifierCast<BB::CMouseEvent>(ev)) {
 			shok::PositionRot p;
 			if ((*ED::CGlobalsLogicEx::GlobalObj)->Landscape->GetTerrainPosAtScreenCoords(p, me->X, me->Y)) {
-				CppLogic::Events::ClickOnMapEvent x{shok::EventIDs::CppLogicEvent_OnClickMap, p, me->KeyData};
+				CppLogic::Mod::Event::ClickOnMapEvent x{shok::EventIDs::CppLogicEvent_OnClickMap, p, me->KeyData};
 				(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&x);
 				if (x.Done)
 					return true;

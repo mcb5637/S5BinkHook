@@ -7,6 +7,7 @@
 #include <shok/s5_exception.h>
 #include <shok/events/s5_events.h>
 #include <utility/hooks.h>
+#include <mod/ModEvent.h>
 
 void __stdcall GS3DTools::CGUIReplaySystem::LoadFromStream(BB::IStream* stream, BB::CBinarySerializer* seri) {
 	auto* f = reinterpret_cast<void(__stdcall*)(CGUIReplaySystem*, BB::IStream*, BB::CBinarySerializer*)>(0x518e87);
@@ -375,7 +376,7 @@ void __stdcall Framework::AGameModeBase::FireSaveLoadTrigger(lua_State* L, const
     gamemodebase_callluafunc(L, f);
     if (CMain::OnSaveLoaded)
         CMain::OnSaveLoaded(luaext::State{L});
-    CppLogic::Events::SaveLoadedEvent ev{ shok::EventIDs::CppLogicEvent_OnSavegameLoaded, "" };
+    CppLogic::Mod::Event::SaveLoadedEvent ev{ shok::EventIDs::CppLogicEvent_OnSavegameLoaded, "" };
     (*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 }
 void NAKED_DEF Framework::AGameModeBase::OnSaveLoadedExASM() {

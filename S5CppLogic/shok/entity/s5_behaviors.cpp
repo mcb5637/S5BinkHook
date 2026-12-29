@@ -17,6 +17,7 @@
 #include <utility/entityiterator.h>
 #include <utility/savegame_extra.h>
 #include <mod/mod.h>
+#include <mod/ModEvent.h>
 
 inline void(__thiscall* const path_waypoint_removelast)(EGL::CCoarsePath::WaypointData* th) = reinterpret_cast<void(__thiscall*)(EGL::CCoarsePath::WaypointData*)>(0x508988);
 void EGL::CCoarsePath::WaypointData::RemoveLastWaypoint()
@@ -106,7 +107,7 @@ bool GGL::CHeroAbility::CheckAndResetCooldown()
 void GGL::CCamouflageBehavior::EventOverrideOnAttacked(BB::CEvent* ev)
 {
 	if (ev->IsEvent(shok::EventIDs::OnAttackedBy) && CppLogic::SavegameExtra::SerializedMapdata::GlobalObj.CamoFix) {
-		if (auto* a = dynamic_cast<CppLogic::Events::AdvHurtByEvent*>(ev)) {
+		if (auto* a = dynamic_cast<CppLogic::Mod::Event::AdvHurtByEvent*>(ev)) {
 			if (a->Source == shok::AdvancedDealDamageSource::Arrow || a->Source == shok::AdvancedDealDamageSource::Cannonball)
 				return;
 		}
@@ -367,7 +368,7 @@ void __thiscall GGL::CConvertSettlerAbility::PerformConversion() const {
 	if (t) {
 		e->DetachObservedEntity(shok::AttachmentType::CONVERTER_SETTLER, tid, false);
 		auto* n = t->AdvChangePlayer(e->PlayerId);
-		CppLogic::Events::ConversionEvent ev{ shok::EventIDs::CppLogicEvent_OnConvert, e->EntityId, tid, n->EntityId };
+		CppLogic::Mod::Event::ConversionEvent ev{ shok::EventIDs::CppLogicEvent_OnConvert, e->EntityId, tid, n->EntityId };
 		(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 	}
 }
@@ -1731,7 +1732,7 @@ void GGL::CBarrackBehavior::EventBuyLeaderOverride(EGL::CEventValue_Int* ev)
 	auto* pl = (*GGL::CGLGameLogic::GlobalObj)->GetPlayer(b->PlayerId);
 	auto etyid = pl->SettlerUpgradeManager->GetTypeByUCat(static_cast<shok::UpgradeCategoryId>(ev->Data));
 	auto* ety = CppLogic::GetEntityType(etyid);
-	CppLogic::Events::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
+	CppLogic::Mod::Event::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
 		pl->PlayerAttractionHandler->AIPlayerFlag || (pl->PlayerAttractionHandler->GetAttractionUsage() < pl->PlayerAttractionHandler->GetAttractionLimit()),
 		pl->CurrentResources.HasResources(&static_cast<GGL::CGLSettlerProps*>(ety->LogicProps)->Cost), // NOLINT(*-pro-type-static-cast-downcast)
 		!pl->PlayerAttractionHandler->IsMotivationLocked(), !b->WorkerAlarmModeActive };
@@ -1760,7 +1761,7 @@ void GGL::CBarrackBehavior::EventBuySoldierOverride(EGL::CEvent1Entity* ev)
 	auto* pl = (*GGL::CGLGameLogic::GlobalObj)->GetPlayer(b->PlayerId);
 	auto etyid = static_cast<shok::EntityTypeId>(getsolty.Data);
 	auto* ety = CppLogic::GetEntityType(etyid);
-	CppLogic::Events::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, ev->EntityID, etyid,
+	CppLogic::Mod::Event::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, ev->EntityID, etyid,
 		pl->PlayerAttractionHandler->AIPlayerFlag || (pl->PlayerAttractionHandler->GetAttractionUsage() < pl->PlayerAttractionHandler->GetAttractionLimit()),
 		pl->CurrentResources.HasResources(&static_cast<GGL::CGLSettlerProps*>(ety->LogicProps)->Cost), // NOLINT(*-pro-type-static-cast-downcast)
 		!pl->PlayerAttractionHandler->IsMotivationLocked(), !b->WorkerAlarmModeActive };
@@ -1811,7 +1812,7 @@ void GGL::CFoundryBehavior::EventBuyCannonOverride(EGL::CEventValue_Int* ev) {
 	auto etyid = static_cast<shok::EntityTypeId>(ev->Data);
 	auto* ety = CppLogic::GetEntityType(etyid);
 	auto& cost = static_cast<GGL::CGLSettlerProps*>(ety->LogicProps)->Cost; // NOLINT(*-pro-type-static-cast-downcast)
-	CppLogic::Events::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
+	CppLogic::Mod::Event::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
 		pl->PlayerAttractionHandler->AIPlayerFlag || (pl->PlayerAttractionHandler->GetAttractionUsage() < pl->PlayerAttractionHandler->GetAttractionLimit()),
 		pl->CurrentResources.HasResources(&cost),
 		!pl->PlayerAttractionHandler->IsMotivationLocked(), !b->WorkerAlarmModeActive };
@@ -1985,7 +1986,7 @@ void __thiscall GGL::CKeepBehavior::EventBuySerfOverride(BB::CEvent* ev)
 	auto etyid = CppLogic::GetIdManager<shok::EntityTypeId>().GetIdByName("PU_Serf");
 	auto* ety = CppLogic::GetEntityType(etyid);
 	auto& cost = static_cast<GGL::CGLSettlerProps*>(ety->LogicProps)->Cost; // NOLINT(*-pro-type-static-cast-downcast)
-	CppLogic::Events::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
+	CppLogic::Mod::Event::CanBuySettlerEvent cev{ shok::EventIDs::CppLogicEvent_CanBuySettler, EntityId, shok::EntityId::Invalid, etyid,
 		pl->PlayerAttractionHandler->AIPlayerFlag || (pl->PlayerAttractionHandler->GetAttractionUsage() < pl->PlayerAttractionHandler->GetAttractionLimit()),
 		pl->CurrentResources.HasResources(&cost),
 		!pl->PlayerAttractionHandler->IsMotivationLocked(), !b->WorkerAlarmModeActive,

@@ -106,13 +106,13 @@ gamemodebase (sp?) load savegame 0x40FB6E jmp
 
 list of used identifiers
 0x1000 CppLogic::UI::GUIState_LuaSelection
-0x1001 CppLogic::Events::AdvHurtEvent
-0x1002 CppLogic::Events::ResourceEvent
-0x1003 CppLogic::Events::ConversionEvent
+0x1001 CppLogic::Mod::Event::AdvHurtEvent
+0x1002 CppLogic::Mod::Event::ResourceEvent
+0x1003 CppLogic::Mod::Event::ConversionEvent
 0x1004 CppLogic::EntityAddon::EntityAddonData
 0x1005 CppLogic::UI::GUIState_PlaceBuildingEx
 0x1006 BreakOnCmdBehavior (debug only)
-0x1007 CppLogic::Events::AdvHurtByEvent
+0x1007 CppLogic::Mod::Event::AdvHurtByEvent
 0x1008 CppLogic::Mod::IFormationBehaviorExtProvider
 0x1009 CppLogic::Mod::FormationSpacedBehaviorProps
 0x100A CppLogic::Mod::OnScreenInfoDisplayBehavior
@@ -120,10 +120,10 @@ list of used identifiers
 0x100C CppLogic::Mod::UI::AutoScrollCustomWidget
 0x100D CppLogic::Mod::Config::DamageClassExt
 0x100E CppLogic::Mod::UI::TextInputCustomWidget
-0x100F CppLogic::Events::CanBuySettlerEvent
+0x100F CppLogic::Mod::Event::CanBuySettlerEvent
 0x1010 CppLogic::Mod::FormationSpacedBehavior
 0x1011 CppLogic::Mod::UI::FreeCamCustomWidget
-0x1012 CppLogic::Events::SaveLoadedEvent
+0x1012 CppLogic::Mod::Event::SaveLoadedEvent
 0x1013 CppLogic::Mod::LightningStrikeAbilityProps
 0x1014 CppLogic::Mod::LightningStrikeAbility
 0x1015 CppLogic::Mod::HawkCircleBehavior
@@ -147,11 +147,11 @@ list of used identifiers
 0x1027 CppLogic::Mod::AdvFoundationBehaviorProps
 0x1028 CppLogic::Mod::AdvFoundationBehavior
 0x1029 CppLogic::Mod::UI::MiniMapOverlayWithCallbackCustomWidget
-0x102A CppLogic::Events::ClickOnMapEvent
-0x102B CppLogic::Events::PaydayEvent
-0x102C CppLogic::Events::EntityAndTechEvent
-0x102D CppLogic::Events::TechProgressEvent
-0x102E CppLogic::Events::ConstructionProgressEvent
+0x102A CppLogic::Mod::Event::ClickOnMapEvent
+0x102B CppLogic::Mod::Event::PaydayEvent
+0x102C CppLogic::Mod::Event::EntityAndTechEvent
+0x102D CppLogic::Mod::Event::TechProgressEvent
+0x102E CppLogic::Mod::Event::ConstructionProgressEvent
 0x102F CppLogic::Mod::ExtendedFoundryBehaviorProps
 0x1030 CppLogic::Mod::Event::SerializedLuaEvent
 0xEEFFFFFF InvalidIdentifier (not actually an identifier, used to check for nonexistent identifiers at compiletime)

@@ -816,153 +816,6 @@ namespace BB {
 	};
 }
 
-namespace CppLogic::Events {
-	class AdvHurtEvent : public EGL::CEvent2Entities {
-	public:
-		int Damage;
-		shok::AdvancedDealDamageSource Source;
-		shok::PlayerId AttackerPlayer;
-
-		AdvHurtEvent(shok::EventIDs e, shok::EntityId aid, shok::EntityId tid, int dmg, shok::AdvancedDealDamageSource sou, shok::PlayerId attpl);
-
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x1001);
-	};
-
-	class ResourceEvent : public EGL::CEvent1Entity {
-	public:
-		shok::ResourceType Type;
-		int ResourceAmount;
-
-		ResourceEvent(shok::EventIDs e, shok::EntityId id, shok::ResourceType rt, int am);
-
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x1002);
-	};
-
-	class ConversionEvent : public BB::CEvent, public EGL::IEventEntityID, public EGL::IEvent2Entities {
-	public:
-		shok::EntityId ConverterId;
-		shok::EntityId TargetIDOld, TargetIDNew;
-
-		ConversionEvent(shok::EventIDs e, shok::EntityId id, shok::EntityId told, shok::EntityId tnew);
-
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-		virtual void* __stdcall CastToIdentifier(shok::ClassId id) override;
-
-		[[nodiscard]] virtual shok::EntityId GetEntityID() const override;
-
-		[[nodiscard]] virtual shok::EntityId GetActorID() const override;
-		[[nodiscard]] virtual shok::EntityId GetTargetID() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x1003);
-	};
-
-	class AdvHurtByEvent : public EGL::CEvent1Entity {
-	public:
-		int Damage;
-		shok::AdvancedDealDamageSource Source;
-		shok::PlayerId AttackerPlayer;
-
-		AdvHurtByEvent(shok::EventIDs e, shok::EntityId aid, int dmg, shok::AdvancedDealDamageSource sou, shok::PlayerId attpl);
-
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x1007);
-	};
-
-	class CanBuySettlerEvent : public EGL::CEvent1Entity {
-	public:
-		shok::EntityTypeId ToBuy;
-		shok::EntityId Target;
-		bool VCPop, Cost, Motivation, Alarm;
-		bool HQPop;
-
-		CanBuySettlerEvent(shok::EventIDs e, shok::EntityId buyat, shok::EntityId target, shok::EntityTypeId tobuy, bool vc, bool cost, bool moti, bool alarm, bool hqpop = true);
-
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x100F);
-	};
-
-	class SaveLoadedEvent : public BB::CEvent {
-	public:
-		std::string_view Slot;
-
-		inline SaveLoadedEvent(shok::EventIDs id, std::string_view s) : BB::CEvent(id), Slot(s) {}
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x1012);
-		[[nodiscard]] inline virtual shok::ClassId __stdcall GetClassIdentifier() const override {
-			return Identifier;
-		}
-	};
-
-	class ClickOnMapEvent : public EGL::CEventPosition {
-	public:
-		shok::Keys ModifiedButton;
-		bool Done = false;
-
-		inline ClickOnMapEvent(shok::EventIDs id, const shok::Position& p, shok::Keys modifiedButton)
-			: EGL::CEventPosition(id, p), ModifiedButton(modifiedButton) {}
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102A);
-		[[nodiscard]] inline virtual shok::ClassId __stdcall GetClassIdentifier() const override {
-			return Identifier;
-		}
-	};
-
-	class PaydayEvent : public GGL::CEventGoodsTraded, public EGL::IEventPlayerID {
-	public:
-		float MotivationChange;
-
-		PaydayEvent(shok::EventIDs e, shok::ResourceType sell, shok::ResourceType buy, float buyAm, shok::PlayerId pl, float sellam, float moti);
-		[[nodiscard]] virtual shok::PlayerId GetPlayerID() const override;
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102B);
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-		virtual void* __stdcall CastToIdentifier(shok::ClassId id) override;
-	};
-
-	class EntityAndTechEvent : public EGL::CEvent1Entity, public GGL::IEventTributeUniqueID, public EGL::IEventPlayerID {
-	public:
-		shok::TechnologyId Technology;
-		shok::PlayerId Player;
-
-		EntityAndTechEvent(shok::EventIDs e, shok::EntityId ent, shok::TechnologyId tech, shok::PlayerId pl);
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102C);
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-		virtual void* __stdcall CastToIdentifier(shok::ClassId id) override;
-		[[nodiscard]] virtual int GetTributeID() const override;
-		[[nodiscard]] virtual shok::PlayerId GetPlayerID() const override;
-	};
-
-	class TechProgressEvent : public EGL::CEvent2Entities, public GGL::IEventTributeUniqueID  {
-	public:
-		shok::TechnologyId Technology;
-		float Progress;
-
-		TechProgressEvent(shok::EventIDs e, shok::EntityId id1, shok::EntityId id2, shok::TechnologyId tech, float progress);
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102D);
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-		virtual void* __stdcall CastToIdentifier(shok::ClassId id) override;
-		[[nodiscard]] virtual int GetTributeID() const override;
-	};
-
-	class ConstructionProgressEvent : public EGL::CEvent1Entity {
-	public:
-		float Progress;
-
-		ConstructionProgressEvent(shok::EventIDs id, shok::EntityId ent, float prog);
-
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x102E);
-		[[nodiscard]] virtual shok::ClassId __stdcall GetClassIdentifier() const override;
-	};
-}
-
 namespace shok {
 	enum class EventIDs : int {
 		NoDetachEvent = 0, // only use for attachment detach event
@@ -1094,7 +947,7 @@ namespace shok {
 		Leader_GetMaxHealthPlusTroopHealth = 0x1500B, //EGL::CEventGetValue<int, 1211121895>
 		Battle_InternalEngageTarget = 0x1500C, //EGL::CEvent1Entity attaches as ATTACKER_TARGET
 		Leader_OnAttackTargetDetached = 0x1500D, //EGL::CEvent1Entity
-		OnAttackedBy = 0x1500E, //EGL::CEvent1Entity, CppLogic::Events::AdvHurtByEvent (subclass of EGL::CEvent1Entity) with EGL::CGLEEntity::HookHurtEntity
+		OnAttackedBy = 0x1500E, //EGL::CEvent1Entity, CppLogic::Mod::Event::AdvHurtByEvent (subclass of EGL::CEvent1Entity) with EGL::CGLEEntity::HookHurtEntity
 		Battle_GetBattleStatus = 0x15011, //EGL::CEventGetValue<int, 1211121895>
 		Battle_SetBattleStatus = 0x15012, //EGL::CEventValue<int,-27574121>
 		Battle_GetDamageClass = 0x15013, //EGL::CEventGetValue<int, 1211121895>
@@ -1295,10 +1148,10 @@ namespace shok {
 
 		LogicEvent_DiplomacyChanged = 0x1C002, // GGL::CEventDiplomacyChanged (only fired by netevent)
 		LogicEvent_TributePaid = 0x1C003,
-		LogicEvent_ResearchDone = 0x1C004, // unused by shok, CppLogic::Events::EntityAndTechEvent
+		LogicEvent_ResearchDone = 0x1C004, // unused by shok, CppLogic::Mod::Event::EntityAndTechEvent
 		LogicEvent_TradeCompleted = 0x1C005,
 		LogicEvent_WeatherChanged = 0x1C006, // GGL::CEventWeatherStateChanged
-		LogicEvent_HurtEntity = 0x1C007, // original EGL::CEvent2Entities, now CppLogic::Events::AdvHurtEvent (subclass)
+		LogicEvent_HurtEntity = 0x1C007, // original EGL::CEvent2Entities, now CppLogic::Mod::Event::AdvHurtEvent (subclass)
 
 		Animal_FleeFrom = 0x1E002, // EGL::CEventPosition
 
@@ -1362,24 +1215,24 @@ namespace shok {
 		CppL_AdvancedFoundation_BuyTurret, // EGL::CEventValue_Int
 
 		// script events
-		CppLogicEvent_OnEntityKilled = 0x50003, // CppLogic::Events::AdvHurtEvent
+		CppLogicEvent_OnEntityKilled = 0x50003, // CppLogic::Mod::Event::AdvHurtEvent
 		CppLogicEvent_OnPayday, // GGL::CEventGoodsTraded
-		CppLogicEvent_OnConvert, // CppLogic::Events::ConversionEvent
+		CppLogicEvent_OnConvert, // CppLogic::Mod::Event::ConversionEvent
 		CppLogicEvent_OnEffectCreated, // EGL::CEvent1Entity
 		CppLogicEvent_OnFlyingEffectHit, // EGL::CEvent1Entity
 		CppLogicEvent_OnEffectDestroyed, // EGL::CEvent1Entity
 		CppLogicEvent_OnResourceRefined, // GGL::CEventGoodsTraded (also fired on entities worker and workplace, entity is worker, BuyAmount can be changed)
 		CppLogicEvent_OnRefinerSupplyTaken, // GGL::CEventGoodsTraded (also fired on entities worker and workplace, entity is worker)
 		CppLogicEvent_OnResourceMined, // GGL::CEventGoodsTraded (also fired on entities worker and workplace, entity is worker/serf)
-		CppLogicEvent_CanBuySettler, // CppLogic::Events::CanBuySettlerEvent
+		CppLogicEvent_CanBuySettler, // CppLogic::Mod::Event::CanBuySettlerEvent
 		CppLogicEvent_OnMapStarted, // BB::CEvent
-		CppLogicEvent_OnSavegameLoaded, // CppLogic::Events::SaveLoadedEvent
-		CppLogicEvent_OnClickMap, // CppLogic::Events::ClickOnMapEvent
-		CppLogicEvent_StartResearch, // CppLogic::Events::EntityAndTechEvent
-		CppLogicEvent_ResearchProgress, // CppLogic::Events::TechProgressEvent
-		CppLogicEvent_ConstructionProgress, // CppLogic::Events::ConstructionProgressEvent
-		CppLogicEvent_OnResourceChanged, // CppLogic::Events::PaydayEvent
-		CppLogicEvent_CancelResearch, // CppLogic::Events::EntityAndTechEvent
+		CppLogicEvent_OnSavegameLoaded, // CppLogic::Mod::Event::SaveLoadedEvent
+		CppLogicEvent_OnClickMap, // CppLogic::Mod::Event::ClickOnMapEvent
+		CppLogicEvent_StartResearch, // CppLogic::Mod::Event::EntityAndTechEvent
+		CppLogicEvent_ResearchProgress, // CppLogic::Mod::Event::TechProgressEvent
+		CppLogicEvent_ConstructionProgress, // CppLogic::Mod::Event::ConstructionProgressEvent
+		CppLogicEvent_OnResourceChanged, // CppLogic::Mod::Event::PaydayEvent
+		CppLogicEvent_CancelResearch, // CppLogic::Mod::Event::EntityAndTechEvent
 		CppLogicEvent_TrainingComplete, // EGL::CEvent2Entities
 		CppLogicEvent_CalculateAttractionUsage, // GGL::CEventPlayerIDInteger
 		CppLogicEvent_CalculateAttractionLimit, // GGL::CEventPlayerIDInteger

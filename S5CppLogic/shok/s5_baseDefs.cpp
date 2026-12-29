@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <mod/ModEvent.h>
 #include <mod/ModPlayers.h>
 #include <utility/hooks.h>
 
@@ -243,7 +244,7 @@ bool shok::CostInfo::SubFromTypeOverride(shok::ResourceType ty, float tosub, flo
 		auto* pman = *GGL::CGLGameLogic::GlobalObj;
 		for (auto p = shok::PlayerId::P1; p <= maxp; ++p) {
 			if (&pman->GetPlayer(p)->CurrentResources == this) {
-				CppLogic::Events::PaydayEvent ev{shok::EventIDs::CppLogicEvent_OnResourceChanged, ty, ResourceType::None, 0.0f, p, tosub, 0.0f};
+				CppLogic::Mod::Event::PaydayEvent ev{shok::EventIDs::CppLogicEvent_OnResourceChanged, ty, ResourceType::None, 0.0f, p, tosub, 0.0f};
 				(*EScr::CScriptTriggerSystem::GlobalObj)->RunTrigger(&ev);
 			}
 		}

@@ -319,7 +319,7 @@ namespace CppLogic::Logic {
 		int HurtEntityGetDamage(luaext::State L) {
 			if (CppLogic::HasSCELoader())
 				throw lua::LuaException("use CEntity instead");
-			auto* ev = dynamic_cast<CppLogic::Events::AdvHurtEvent*>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<Mod::Event::AdvHurtEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (!ev)
 				throw lua::LuaException("not in trigger");
 			L.Push(ev->Damage);
@@ -330,14 +330,14 @@ namespace CppLogic::Logic {
 		int HurtEntitySetDamage(luaext::State L) {
 			if (CppLogic::HasSCELoader())
 				throw lua::LuaException("use CEntity instead");
-			auto* ev = dynamic_cast<CppLogic::Events::AdvHurtEvent*>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<Mod::Event::AdvHurtEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (!ev)
 				throw lua::LuaException("not in trigger");
 			ev->Damage = L.CheckInt(1);
 			return 0;
 		}
 		std::tuple<const shok::Position&, int, bool, bool, bool, bool> EventGetClickOnMouseData() {
-			auto* ev = BB::IdentifierCast<Events::ClickOnMapEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<Mod::Event::ClickOnMapEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (!ev)
 				throw lua::LuaException("not in trigger");
 			return {
@@ -350,7 +350,7 @@ namespace CppLogic::Logic {
 			};
 		}
 		void EventSetClickOnMouseDone(bool done) {
-			auto* ev = BB::IdentifierCast<Events::ClickOnMapEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<Mod::Event::ClickOnMapEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (!ev)
 				throw lua::LuaException("not in trigger");
 			ev->Done = true;
@@ -588,13 +588,13 @@ namespace CppLogic::Logic {
 		}
 
 		std::tuple<shok::PlayerId, float, float, float> GetPaydayTriggerData() {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			return {ev->GetPlayerID(), ev->SellAmount, ev->BuyAmount, ev->MotivationChange};
 		}
 		void SetPaydayTriggerData(std::optional<float> sell, std::optional<float> buy, std::optional<float> moti) {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			if (sell.has_value())
@@ -1091,7 +1091,7 @@ namespace CppLogic::Logic {
 			return 0;
 		}
 		void SetResourceTriggerAmount(std::optional<float> buy, std::optional<float> sell) {
-			auto* ev = BB::IdentifierCast<GGL::CEventGoodsTraded, BB::CEvent, CppLogic::Events::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<GGL::CEventGoodsTraded, BB::CEvent, CppLogic::Mod::Event::PaydayEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			if (sell.has_value())
@@ -1111,13 +1111,13 @@ namespace CppLogic::Logic {
 		}
 
 		float GetResearchTriggerProgress() {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::TechProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::TechProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			return ev->Progress;
 		}
 		void SetResearchTriggerProgress(float prog) {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::TechProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::TechProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			ev->Progress = prog;
@@ -1132,7 +1132,7 @@ namespace CppLogic::Logic {
 		}
 
 		int GetSettlerBuyTriggerData(luaext::State L) {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::CanBuySettlerEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::CanBuySettlerEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			L.Push(ev->ToBuy);
@@ -1145,7 +1145,7 @@ namespace CppLogic::Logic {
 			return 7;
 		}
 		int SetSettlerBuyTriggerData(luaext::State L) {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::CanBuySettlerEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::CanBuySettlerEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			ev->VCPop = L.CheckBool(1);
@@ -1302,13 +1302,13 @@ namespace CppLogic::Logic {
 		}
 
 		float ConstructionTriggerGetProgress() {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::ConstructionProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::ConstructionProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			return ev->Progress;
 		}
 		void ConstructionTriggerSetProgress(float prog) {
-			auto* ev = BB::IdentifierCast<CppLogic::Events::ConstructionProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
+			auto* ev = BB::IdentifierCast<CppLogic::Mod::Event::ConstructionProgressEvent>(*EScr::CScriptTriggerSystem::CurrentRunningEventGet);
 			if (ev == nullptr)
 				throw lua::LuaException{"invalid event"};
 			ev->Progress = prog;

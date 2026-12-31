@@ -1305,23 +1305,6 @@ namespace GGL {
 	};
 	class CBuildingMercenaryBehavior : public GGL::CBuildingMerchantBehavior {
 	public:
-		class CTechOffer : public GGL::CBuildingMerchantBehavior::COffer { // NOLINT(*-pro-type-member-init)
-		public:
-			shok::TechnologyId OfferedTechnologyType;
-
-			static inline constexpr int vtp = 0x7781C4;
-			static inline constexpr int TypeDesc = 0x824BFC;
-			static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x0D9705E63);
-		};
-
-		// defined events: BuildingMercenary_XXX, IsMercenaryBuilding
-
-		static inline constexpr int vtp = 0x7782C0;
-		static inline constexpr int TypeDesc = 0x8250E4;
-		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x2B61C163);
-	};
-	class CBuildingTechTraderBehavior : public GGL::CBuildingMerchantBehavior {
-	public:
 		class CMercenaryOffer : public GGL::CBuildingMerchantBehavior::COffer { // NOLINT(*-pro-type-member-init)
 		public:
 			shok::EntityTypeId OfferedEntityType;
@@ -1329,6 +1312,25 @@ namespace GGL {
 			static inline constexpr int vtp = 0x778284;
 			static inline constexpr int TypeDesc = 0x824ED8;
 			static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x339B693);
+		};
+
+		// defined events: BuildingMercenary_XXX, IsMercenaryBuilding
+
+		// 505fa5 TryAdd (deletes if full)
+
+		static inline constexpr int vtp = 0x7782C0;
+		static inline constexpr int TypeDesc = 0x8250E4;
+		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x2B61C163);
+	};
+	class CBuildingTechTraderBehavior : public GGL::CBuildingMerchantBehavior {
+	public:
+		class CTechOffer : public GGL::CBuildingMerchantBehavior::COffer { // NOLINT(*-pro-type-member-init)
+		public:
+			shok::TechnologyId OfferedTechnologyType;
+
+			static inline constexpr int vtp = 0x7781C4;
+			static inline constexpr int TypeDesc = 0x824BFC;
+			static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0x0D9705E63);
 		};
 
 		// defined events: BuildingTechTrader_XXX, BuildingMercenary_BuyOffer

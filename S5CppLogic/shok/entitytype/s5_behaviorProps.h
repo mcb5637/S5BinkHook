@@ -583,6 +583,14 @@ namespace GGL {
 
 	class CBuildingMerchantBehaviorProps : public EGL::CGLEBehaviorProps {
 	public:
+		uint32_t MaximumSlotCount = 0;
+		float ActivationDistance = 0.0f;
+		shok::String IsEmptyStringKey;
+		shok::String IsUnderUseStringKey;
+		shok::String MoveNearStringKey;
+		shok::String IsNearStringKey;
+		shok::EntityTypeId TraderEntityType;
+
 		static inline constexpr int vtp = 0x7783B8;
 		static inline constexpr int TypeDesc = 0x8251B4;
 		static inline constexpr shok::ClassId Identifier = static_cast<shok::ClassId>(0xD3302443);

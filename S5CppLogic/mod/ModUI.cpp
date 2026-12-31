@@ -401,8 +401,14 @@ void CppLogic::Mod::UI::TextInputCustomWidget::Render(EGUIX::CCustomWidget* widg
 
 bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget* widget, BB::CEvent* ev, BB::CEvent* evAgain)
 {
-	if (CheckFocusEvent(ev))
+	auto hadFocus = HasFocus();
+	if (CheckFocusEvent(ev)) {
+		if (hadFocus) {
+			EGUIX::WidgetLoader::KeyStrokeLuaCallback();
+			CallFunc(EventFunc(), Event::Confirm);
+		}
 		return false;
+	}
 	if (ev->IsEvent(shok::InputEventIds::MouseButtonUp)) {
 		if (auto* me = BB::IdentifierCast<BB::CMouseEvent>(ev)) {
 			if (me->IsKey(shok::Keys::MouseLButton)) {
@@ -458,6 +464,11 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget*
 	}
 	else if (!HasFocus()) {
 		return false;
+	}
+	else if (ev->IsEvent(shok::InputEventIds::WidgetHide)) {
+		EGUIX::WidgetLoader::KeyStrokeLuaCallback();
+		CallFunc(EventFunc(), Event::Confirm);
+		ClearFocus();
 	}
 	else if (ev->IsEvent(shok::InputEventIds::KeyDown)) {
 		if (auto* me = BB::IdentifierCast<BB::CKeyEvent>(ev)) {

@@ -189,7 +189,7 @@ namespace CppLogic::Mod::UI {
 	private:
 		[[nodiscard]] bool CharValid(char c) const;
 		[[nodiscard]] bool NegativeNumberValid() const;
-		bool CallFunc(std::string_view funcname, Event ev);
+		bool CallFunc(std::string_view funcname, Event ev, std::optional<std::string_view> txt = std::nullopt);
 		void TryPaste();
 		bool Validate();
 		void TryCopy() const;

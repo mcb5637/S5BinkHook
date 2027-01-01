@@ -447,7 +447,7 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::HandleEvent(EGUIX::CCustomWidget*
 			}
 			if (changed) {
 				if (HasFlag(Flag::Validate)) {
-					if (!CallFunc(EventFunc(), Event::Validate)) {
+					if (!CallFunc(EventFunc(), Event::Validate, r)) {
 						return true;
 					}
 				}
@@ -629,7 +629,7 @@ std::string CppLogic::Mod::UI::TextInputCustomWidget::ClearTextOutput(bool curso
 	return r;
 }
 
-bool CppLogic::Mod::UI::TextInputCustomWidget::CallFunc(std::string_view funcname, Event ev)
+bool CppLogic::Mod::UI::TextInputCustomWidget::CallFunc(std::string_view funcname, Event ev, std::optional<std::string_view> txt)
 {
 	if (funcname.empty())
 		return true;
@@ -640,8 +640,13 @@ bool CppLogic::Mod::UI::TextInputCustomWidget::CallFunc(std::string_view funcnam
 	try {
 		L.DoStringT(std::string_view(s).substr(1), s.c_str());
 		if (L.IsFunction(-1)) {
-			const auto str = ClearTextOutput();
-			L.Push(str);
+			if (txt.has_value()) {
+				L.Push(*txt);
+			}
+			else {
+				const auto str = ClearTextOutput();
+				L.Push(str);
+			}
 			L.Push(static_cast<int>(WidgetId));
 			L.Push(static_cast<int>(ev));
 			L.PCall(3, 1);

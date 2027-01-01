@@ -203,6 +203,8 @@ namespace CppLogic::Mod::GUIState {
 				GGUI::CManager::PostEventFromUI(&ev);
 				if (Chain) {
 					for (auto s : ev.Serf) {
+						if (m->SelectedEntities.size() <= 1)
+							break;
 						m->DeselectEntity(s);
 					}
 					m->OnSelectionChanged();
